@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Términos de uso')}"></head>
+<body class="bg-lienzo font-texto text-tinta">
+<a href="#contenido" class="salto">Saltar al contenido</a>
+<header th:replace="~{fragmentos :: barra-superior}"></header>
+<main id="contenido" class="mx-auto max-w-[760px] px-5 py-12 sm:px-6">
+  <h1 class="font-titulos text-[32px] font-bold leading-tight text-verde-bosque max-sm:text-[26px]">Términos de uso</h1>
+  <p class="mt-2 text-sm text-ceniza">Última actualización: 25 de noviembre de 2026</p>
+  <p class="mt-6 text-base leading-relaxed text-[#3A3F37]">Estos términos explican cómo puedes usar Tiza.ia. Al crear una cuenta o usar la plataforma aceptas lo que sigue.</p>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">1. Qué es Tiza.ia</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Tiza.ia es una plataforma de consultas sobre normativa educativa colombiana dirigida a rectores, coordinadores y equipos directivos. Responde con ayuda de modelos de inteligencia artificial y ofrece <strong>orientación general</strong>: no es una asesoría jurídica ni crea una relación con un abogado.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">2. Naturaleza de las respuestas</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Las respuestas las genera un modelo de inteligencia artificial. Pueden contener errores, omitir información, citar normas que ya no están vigentes o mencionar referencias inexistentes. Por eso:</p>
+    <ul class="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#3A3F37]">
+      <li>Verifica cada norma citada en la fuente oficial antes de actuar.</li>
+      <li>Valida con un abogado cualquier decisión con efectos legales, disciplinarios o laborales.</li>
+      <li>La decisión final y su responsabilidad son de la institución y de quien la toma.</li>
+    </ul>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">3. Tu cuenta</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Para usar la plataforma creas una cuenta personal. El inicio de sesión lo gestiona un servicio externo de autenticación; Tiza.ia no guarda tu contraseña. Eres responsable de la actividad que ocurra con tu cuenta, así que no la compartas y cierra la sesión en equipos que no sean tuyos.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">4. Uso adecuado</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Al usar Tiza.ia te comprometes a:</p>
+    <ul class="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#3A3F37]">
+      <li><strong>No escribir datos que identifiquen a estudiantes o a menores</strong> (nombres, documentos, fotos, historias clínicas u otros). Describe las situaciones de forma general.</li>
+      <li>No usar la plataforma para fines ilícitos ni para afectar a otras personas.</li>
+      <li>No intentar acceder a cuentas, consultas o datos de otras personas, ni sobrecargar o vulnerar el servicio.</li>
+      <li>Respetar los límites de uso que se establezcan (por ejemplo, un máximo de consultas por minuto).</li>
+    </ul>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">5. Tus consultas</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">El contenido que escribes sigue siendo tuyo. Lo usamos únicamente para prestarte el servicio: generar la respuesta, mantener tu historial y proteger la plataforma. Cada consulta es visible solo para su autor. Puedes consultar la <a href="/privacidad">política de privacidad</a> para ver cómo se tratan los datos.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">6. Planes y pagos</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Por ahora Tiza.ia no cobra ni exige suscripción. Los planes y precios que aparecen en la plataforma son informativos. Cuando existan cobros, se harán a través de un proveedor de pagos externo y Tiza.ia no almacenará datos de tarjetas ni cuentas bancarias.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">7. Disponibilidad del servicio</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Tiza.ia se ofrece tal como está. Puede haber interrupciones, cambios o límites por mantenimiento, por fallas del proveedor de inteligencia artificial o por otras causas fuera de nuestro control, sin que eso genere responsabilidad por la indisponibilidad.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">8. Cambios en estos términos</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Podemos actualizar estos términos. Publicaremos la versión vigente en esta página con su fecha de actualización; si sigues usando la plataforma después del cambio, se entiende que lo aceptas.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">9. Ley aplicable</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Estos términos se rigen por las leyes de la República de Colombia.</p>
+  </section>
+</main>
+<footer class="border-t border-division">
+  <nav aria-label="Información legal" class="mx-auto flex max-w-[760px] flex-wrap gap-x-6 gap-y-1 px-5 py-6 text-sm sm:px-6">
+    <a th:href="@{/terminos}" class="inline-flex min-h-6 items-center">Términos de uso</a>
+    <a th:href="@{/privacidad}" class="inline-flex min-h-6 items-center">Política de privacidad</a>
+    <a th:href="@{/}" class="inline-flex min-h-6 items-center">Volver al inicio</a>
+  </nav>
+</footer>
+</body>
+</html>

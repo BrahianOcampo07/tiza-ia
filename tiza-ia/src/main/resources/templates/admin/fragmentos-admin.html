@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+
+<aside th:fragment="barra(seccion)" id="barra-lateral" data-colapsada="false"
+       class="tablero barra-lateral sobre-bosque" aria-label="Menú de administración">
+  <div th:replace="~{fragmentos :: cabecera-barra}"></div>
+
+  <p class="rotulo-lateral solo-expandida px-2.5">Administración del servicio</p>
+
+  <nav aria-label="Administración" class="flex flex-col">
+    <div class="grupo-lateral">
+      <a th:href="@{/admin}" class="item-lateral" title="Panel general" th:attr="aria-current=${seccion == 'panel'} ? 'page' : null">
+        <svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span class="solo-expandida">Panel general</span>
+      </a>
+    </div>
+    <div class="grupo-lateral" role="group" aria-labelledby="grupo-gestion">
+      <p id="grupo-gestion" class="rotulo-lateral solo-expandida px-2.5 pb-0.5 pt-2">Gestión</p>
+      <a th:href="@{/admin/usuarios}" class="item-lateral" title="Usuarios" th:attr="aria-current=${seccion == 'usuarios'} ? 'page' : null">
+        <svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="solo-expandida">Usuarios</span>
+      </a>
+      <a th:href="@{/admin/suscripciones}" class="item-lateral" title="Suscripciones" th:attr="aria-current=${seccion == 'suscripciones'} ? 'page' : null">
+        <svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        <span class="solo-expandida">Suscripciones</span>
+      </a>
+    </div>
+    <div class="grupo-lateral" role="group" aria-labelledby="grupo-control">
+      <p id="grupo-control" class="rotulo-lateral solo-expandida px-2.5 pb-0.5 pt-2">Control</p>
+      <a th:href="@{/admin/auditoria}" class="item-lateral" title="Auditoría" th:attr="aria-current=${seccion == 'auditoria'} ? 'page' : null">
+        <svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span class="solo-expandida">Auditoría</span>
+      </a>
+    </div>
+    <div class="grupo-lateral" role="group" aria-labelledby="grupo-ia">
+      <p id="grupo-ia" class="rotulo-lateral solo-expandida px-2.5 pb-0.5 pt-2">Recursos de IA</p>
+      <a th:href="@{/admin/tokens}" class="item-lateral" title="Tokens" th:attr="aria-current=${seccion == 'tokens'} ? 'page' : null">
+        <svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+        <span class="solo-expandida">Tokens</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="flex-1"></div>
+
+  <div th:replace="~{fragmentos :: cuenta('Administrador · sesión', false)}"></div>
+</aside>
+
+<!-- Cabecera de columna ordenable: enlace (funciona sin JavaScript) y aria-sort para lectores de pantalla. -->
+<th th:fragment="orden(tabla, columna, titulo)" scope="col" class="px-4 py-2.5 font-semibold"
+    th:attr="aria-sort=${tabla.aria(columna)}">
+  <a class="orden-columna" th:href="${tabla.columna(columna)}">
+    <span th:text="${titulo}">Columna</span><span class="orden-flecha" aria-hidden="true"></span>
+  </a>
+</th>
+
+<!-- Paginación de una tabla: resumen, tamaño de página y anterior/siguiente. -->
+<nav th:fragment="paginacion(tabla, nombre)" class="paginacion" th:attr="aria-label='Paginación de ' + ${nombre}">
+  <p class="text-sm text-ceniza" role="status"
+     th:text="${tabla.pagina.total == 0} ? 'Sin resultados' : 'Mostrando ' + ${tabla.pagina.primero} + '–' + ${tabla.pagina.ultimo} + ' de ' + ${tabla.pagina.total}">Mostrando 1–10 de 25</p>
+  <div class="paginacion-controles">
+    <span class="text-sm text-ceniza" th:id="'rotulo-filas-' + ${nombre}">Filas</span>
+    <ul class="flex gap-1" th:attr="aria-labelledby='rotulo-filas-' + ${nombre}">
+      <li th:each="t : ${tabla.tamanos}">
+        <a class="paginacion-enlace" th:href="${tabla.conTamano(t)}" th:text="${t}"
+           th:attr="aria-current=${t == tabla.pagina.tamano} ? 'true' : null, aria-label='Mostrar ' + ${t} + ' filas por página'">10</a>
+      </li>
+    </ul>
+    <a th:if="${tabla.pagina.hayAnterior}" class="paginacion-enlace" rel="prev" th:href="${tabla.irAPagina(tabla.pagina.pagina - 1)}">Anterior</a>
+    <span th:unless="${tabla.pagina.hayAnterior}" class="paginacion-enlace desactivado" aria-disabled="true">Anterior</span>
+    <span class="text-sm" th:text="'Página ' + ${tabla.pagina.pagina} + ' de ' + ${tabla.pagina.totalPaginas}">Página 1 de 3</span>
+    <a th:if="${tabla.pagina.haySiguiente}" class="paginacion-enlace" rel="next" th:href="${tabla.irAPagina(tabla.pagina.pagina + 1)}">Siguiente</a>
+    <span th:unless="${tabla.pagina.haySiguiente}" class="paginacion-enlace desactivado" aria-disabled="true">Siguiente</span>
+  </div>
+</nav>
+
+</body>
+</html>

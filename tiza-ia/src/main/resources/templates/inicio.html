@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es" data-sin-tema xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Asistente jurídico educativo')}"></head>
+<body class="bg-[#F5F7F2] font-texto text-[16px] leading-[1.6] text-[#1D2B23]">
+<a href="#contenido" class="salto">Saltar al contenido</a>
+
+<div class="pizarra sobre-bosque relative overflow-hidden text-white">
+  <header class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-2 px-5 py-[22px] sm:px-10">
+    <a th:href="@{/}" aria-label="Tiza.ia, inicio" class="flex items-center gap-2.5 text-white no-underline hover:text-white">
+      <img th:src="@{/img/isotipo-marfil.svg}" alt="" width="36" height="36" class="size-9">
+      <span class="font-titulos text-[28px] font-bold leading-none tracking-[-0.02em]">Tiza<span class="text-[#5BCB78]">.ia</span></span>
+    </a>
+    <nav aria-label="Secciones" class="ml-auto flex flex-wrap gap-1.5 max-md:hidden">
+      <a href="#como-funciona" class="px-3 py-2.5 text-[15px] font-medium text-[#E4EFE7] no-underline hover:text-white">Cómo funciona</a>
+      <a href="#temas" class="px-3 py-2.5 text-[15px] font-medium text-[#E4EFE7] no-underline hover:text-white">Temas</a>
+      <a href="#planes" class="px-3 py-2.5 text-[15px] font-medium text-[#E4EFE7] no-underline hover:text-white">Planes</a>
+      <a href="#preguntas" class="px-3 py-2.5 text-[15px] font-medium text-[#E4EFE7] no-underline hover:text-white">Preguntas</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-2.5 md:ml-0">
+      <a th:if="${usuario == null}" th:href="@{/login}" class="rounded-xl border-[1.5px] border-white/55 px-4 py-2.5 text-[15px] font-semibold text-white no-underline hover:text-white">Iniciar sesión</a>
+      <a th:if="${usuario == null}" th:href="@{/login(registro=true)}" class="rounded-xl bg-white px-[18px] py-[11px] text-[15px] font-bold text-[#123A27] no-underline hover:text-[#123A27]">Probar gratis</a>
+      <a th:if="${usuario != null}" th:href="@{/app}" class="rounded-xl bg-white px-[18px] py-[11px] text-[15px] font-bold text-[#123A27] no-underline hover:text-[#123A27]">Mis consultas</a>
+    </div>
+  </header>
+
+  <main id="contenido">
+  <section aria-labelledby="hero-titulo" class="relative mx-auto flex max-w-[1200px] flex-wrap items-center gap-14 px-5 pb-28 pt-14 sm:px-10">
+    <div class="relative z-[1] flex flex-[1_1_480px] flex-col gap-6">
+      <span class="self-start rounded-full border border-dashed border-white/45 px-3.5 py-1.5 text-[13px] font-bold uppercase tracking-[0.18em] text-[#CFE6D6]">Asistente jurídico educativo</span>
+      <h1 id="hero-titulo" class="font-titulos text-[60px] font-bold leading-[1.05] tracking-[-0.025em] max-sm:text-[38px]">Orientación jurídica para una educación <span class="text-[#5BCB78]">más segura</span></h1>
+      <p class="max-w-[560px] text-[19px] text-[#E4EFE7] max-sm:text-[17px]">Resuelve dudas normativas, gestiona situaciones institucionales y toma decisiones con respaldo jurídico y apoyo de inteligencia artificial, pensado para colegios en Colombia.</p>
+      <div class="flex flex-wrap gap-3">
+        <a th:href="@{/login(registro=true)}" th:if="${usuario == null}" class="inline-flex min-h-[54px] items-center gap-2.5 rounded-[14px] bg-[#5BCB78] px-[26px] text-[17px] font-bold text-[#0F3220] no-underline shadow-[0_6px_0_#3C9A57] hover:text-[#0F3220]">
+          Crear cuenta gratis
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a th:href="@{/app}" th:if="${usuario != null}" class="inline-flex min-h-[54px] items-center gap-2.5 rounded-[14px] bg-[#5BCB78] px-[26px] text-[17px] font-bold text-[#0F3220] no-underline shadow-[0_6px_0_#3C9A57] hover:text-[#0F3220]">
+          Ir a mis consultas
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#como-funciona" class="inline-flex min-h-[54px] items-center gap-2.5 rounded-[14px] border-[1.5px] border-white/55 px-[22px] text-[17px] font-semibold text-white no-underline hover:text-white">Ver cómo funciona</a>
+      </div>
+      <ul class="mt-1 flex flex-wrap gap-x-[22px] gap-y-2.5 text-sm text-[#CFE6D6]">
+        <li class="flex items-center gap-2"><svg class="text-[#5BCB78]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Respuestas con referencias normativas</li>
+        <li class="flex items-center gap-2"><svg class="text-[#5BCB78]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Sin cobros por ahora</li>
+      </ul>
+    </div>
+
+    <div class="relative z-[1] flex-[1_1_440px]">
+      <div role="img" aria-label="Vista previa de una consulta en Tiza.ia" class="overflow-hidden rounded-[22px] bg-white text-[#1D2B23] shadow-[0_30px_60px_rgba(0,0,0,0.30)]">
+        <div class="flex items-center gap-2 border-b border-[#E8EDE7] bg-[#F5F7F2] px-[18px] py-3">
+          <span class="size-2.5 rounded-full bg-[#D8DED6]"></span><span class="size-2.5 rounded-full bg-[#D8DED6]"></span><span class="size-2.5 rounded-full bg-[#D8DED6]"></span>
+          <span class="ml-2.5 text-[13px] font-medium text-[#55655B]">Consulta · Protección de datos</span>
+        </div>
+        <div class="flex flex-col gap-4 p-[22px]">
+          <p class="max-w-[330px] self-end rounded-[18px_18px_6px_18px] bg-[#E6F2E9] px-4 py-2.5 text-[15px]">¿Cómo informo a las familias sobre el uso de sus datos en la matrícula?</p>
+          <div class="flex gap-3">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-[#1F5A3F]"><img th:src="@{/img/isotipo-marfil.svg}" alt="" class="size-5"></span>
+            <div class="flex flex-col gap-2.5 text-[14.5px]">
+              <span class="self-start rounded-full bg-[#FBEFD5] px-2.5 py-px text-xs font-semibold text-[#6E4700]">Respuesta orientativa</span>
+              <span>Necesitas la <strong>autorización previa, expresa e informada</strong> de las familias. Pasos sugeridos:</span>
+              <ol class="flex list-decimal flex-col gap-1 pl-5">
+                <li>Formato de autorización con la finalidad de cada dato.</li>
+                <li>Aviso de privacidad con los documentos de matrícula.</li>
+                <li>Evidencia de cada autorización firmada.</li>
+              </ol>
+              <div class="flex flex-wrap gap-2">
+                <span class="rounded-full border border-[#D6E2D8] px-3 py-[3px] text-[13px] font-semibold text-[#1E5C3A]">Ley 1581 de 2012</span>
+                <span class="rounded-full border border-[#D6E2D8] px-3 py-[3px] text-[13px] font-semibold text-[#1E5C3A]">Decreto 1074 de 2015</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <svg aria-hidden="true" class="absolute -right-[60px] -top-5 z-0 max-lg:hidden" width="420" height="300" viewBox="0 0 420 300" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M220 20v60"/><path d="M220 22h50l-8 14 8 14h-50"/><path d="M80 170 L220 82 L360 170"/><path d="M100 160v110M340 160v110"/><circle cx="220" cy="135" r="20"/><path d="M220 115v40M200 135h40"/><path d="M120 190h60v60h-60zM260 190h60v60h-60zM190 200h60v70h-60z"/><path d="M60 275h300" stroke-dasharray="40 14"/></svg>
+    <svg aria-hidden="true" class="absolute bottom-[30px] left-[520px] z-0 max-xl:hidden" width="300" height="160" viewBox="0 0 300 160" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M150 40 C110 20 50 20 10 40 L10 150 C50 130 110 130 150 150 Z"/><path d="M150 40 C190 20 250 20 290 40 L290 150 C250 130 190 130 150 150"/><path d="M40 70c25-8 55-8 80 0M40 95c25-8 55-8 80 0M180 70c25-8 55-8 80 0M180 95c25-8 55-8 80 0"/></svg>
+  </section>
+  </main>
+
+  <div aria-hidden="true" class="relative h-[34px] border-t-[6px] border-[#9A6239] bg-[#7A4A2A]">
+    <span class="absolute -top-3.5 left-[12%] h-5 w-[120px] rounded-[10px] bg-[#F5F2EA]"></span>
+    <span class="absolute -top-3.5 left-[calc(12%+150px)] h-5 w-[120px] rounded-[10px] bg-[#6FD08A]"></span>
+    <span class="absolute -top-5 right-[10%] h-7 w-[170px] rounded-md bg-[#2B2B2B]"></span>
+  </div>
+</div>
+
+<section aria-labelledby="para-quien" class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-8 gap-y-4 px-5 pb-6 pt-14 sm:px-10">
+  <h2 id="para-quien" class="text-[15px] font-semibold text-[#55655B]">Pensado para equipos directivos:</h2>
+  <ul class="flex flex-wrap gap-2.5">
+    <li class="rounded-full border border-[#DCE5DD] bg-white px-[18px] py-2 text-[15px] font-semibold text-[#1E4A33]">Rectores</li>
+    <li class="rounded-full border border-[#DCE5DD] bg-white px-[18px] py-2 text-[15px] font-semibold text-[#1E4A33]">Coordinadores</li>
+    <li class="rounded-full border border-[#DCE5DD] bg-white px-[18px] py-2 text-[15px] font-semibold text-[#1E4A33]">Orientadores escolares</li>
+    <li class="rounded-full border border-[#DCE5DD] bg-white px-[18px] py-2 text-[15px] font-semibold text-[#1E4A33]">Secretarías académicas</li>
+    <li class="rounded-full border border-[#DCE5DD] bg-white px-[18px] py-2 text-[15px] font-semibold text-[#1E4A33]">Comités de convivencia</li>
+  </ul>
+</section>
+
+<section id="como-funciona" aria-labelledby="titulo-como" class="mx-auto flex max-w-[1200px] flex-col gap-10 px-5 py-[72px] sm:px-10">
+  <div class="flex max-w-[680px] flex-col gap-2.5">
+    <span class="text-[13px] font-bold uppercase tracking-[0.14em] text-[#1E7A45]">Cómo funciona</span>
+    <h2 id="titulo-como" class="font-titulos text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[#143D2A] max-sm:text-[30px]">De la duda a un plan de acción, en tres pasos</h2>
+  </div>
+  <ol class="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-5">
+    <li class="flex flex-col gap-3 rounded-[22px] border border-[#DCE5DD] bg-white p-7">
+      <span aria-hidden="true" class="font-titulos text-[44px] font-bold leading-none text-[#2E9E4F]">1</span>
+      <h3 class="font-titulos text-[22px] font-bold text-[#143D2A]">Describe la situación</h3>
+      <p class="text-[#4A5A50]">Cuéntale a Tiza.ia lo que ocurre en tu institución, con tus palabras y sin datos que identifiquen a estudiantes.</p>
+    </li>
+    <li class="flex flex-col gap-3 rounded-[22px] border border-[#DCE5DD] bg-white p-7">
+      <span aria-hidden="true" class="font-titulos text-[44px] font-bold leading-none text-[#2E9E4F]">2</span>
+      <h3 class="font-titulos text-[22px] font-bold text-[#143D2A]">Recibe orientación con sustento</h3>
+      <p class="text-[#4A5A50]">Obtén los puntos normativos a revisar, los pasos sugeridos y los documentos que conviene dejar por escrito.</p>
+    </li>
+    <li class="flex flex-col gap-3 rounded-[22px] border border-[#DCE5DD] bg-white p-7">
+      <span aria-hidden="true" class="font-titulos text-[44px] font-bold leading-none text-[#2E9E4F]">3</span>
+      <h3 class="font-titulos text-[22px] font-bold text-[#143D2A]">Organiza y da seguimiento</h3>
+      <p class="text-[#4A5A50]">Guarda cada consulta como un caso y retómala cuando lo necesites, con el contexto de esa conversación.</p>
+    </li>
+  </ol>
+</section>
+
+<section id="temas" aria-labelledby="titulo-temas" class="bg-[#EAF1EB]">
+  <div class="mx-auto flex max-w-[1200px] flex-col gap-10 px-5 py-20 sm:px-10">
+    <div class="flex flex-wrap items-end justify-between gap-5">
+      <div class="flex max-w-[640px] flex-col gap-2.5">
+        <span class="text-[13px] font-bold uppercase tracking-[0.14em] text-[#1E7A45]">Temas frecuentes</span>
+        <h2 id="titulo-temas" class="font-titulos text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[#143D2A] max-sm:text-[30px]">Las situaciones que más llegan a rectoría</h2>
+      </div>
+      <p class="max-w-[380px] text-[#4A5A50]">Orientación en normativa educativa colombiana, organizada por los temas que gestionas a diario.</p>
+    </div>
+    <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-4">
+      <li class="flex items-start gap-4 rounded-[18px] bg-white p-[22px]">
+        <span aria-hidden="true" class="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-[#1F5A3F] text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+        <span class="flex flex-col gap-1"><span class="font-titulos text-xl font-bold text-[#143D2A]">Convivencia escolar</span><span class="text-[15px] text-[#4A5A50]">Rutas de atención, protocolos y acoso escolar.</span></span>
+      </li>
+      <li class="flex items-start gap-4 rounded-[18px] bg-white p-[22px]">
+        <span aria-hidden="true" class="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-[#1F5A3F] text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+        <span class="flex flex-col gap-1"><span class="font-titulos text-xl font-bold text-[#143D2A]">Protección de datos</span><span class="text-[15px] text-[#4A5A50]">Autorizaciones, fotos, historias y aviso de privacidad.</span></span>
+      </li>
+      <li class="flex items-start gap-4 rounded-[18px] bg-white p-[22px]">
+        <span aria-hidden="true" class="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-[#1F5A3F] text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg></span>
+        <span class="flex flex-col gap-1"><span class="font-titulos text-xl font-bold text-[#143D2A]">Matrícula y costos</span><span class="text-[15px] text-[#4A5A50]">Cobros permitidos, certificados y contratos.</span></span>
+      </li>
+      <li class="flex items-start gap-4 rounded-[18px] bg-white p-[22px]">
+        <span aria-hidden="true" class="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-[#1F5A3F] text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M3 7h18M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></svg></span>
+        <span class="flex flex-col gap-1"><span class="font-titulos text-xl font-bold text-[#143D2A]">Debido proceso</span><span class="text-[15px] text-[#4A5A50]">Faltas, descargos y aplicación de sanciones.</span></span>
+      </li>
+      <li class="flex items-start gap-4 rounded-[18px] bg-white p-[22px]">
+        <span aria-hidden="true" class="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-[#1F5A3F] text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M7 10h10M9 21l3-8 3 8"/></svg></span>
+        <span class="flex flex-col gap-1"><span class="font-titulos text-xl font-bold text-[#143D2A]">Educación inclusiva</span><span class="text-[15px] text-[#4A5A50]">Ajustes razonables y planes individuales.</span></span>
+      </li>
+      <li class="flex items-start gap-4 rounded-[18px] bg-white p-[22px]">
+        <span aria-hidden="true" class="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-[#1F5A3F] text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+        <span class="flex flex-col gap-1"><span class="font-titulos text-xl font-bold text-[#143D2A]">Manual de convivencia</span><span class="text-[15px] text-[#4A5A50]">Actualización, ajustes y socialización.</span></span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="titulo-beneficios" class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-14 px-5 py-[88px] sm:px-10">
+  <div class="flex flex-[1_1_440px] flex-col gap-7">
+    <div class="flex flex-col gap-2.5">
+      <span class="text-[13px] font-bold uppercase tracking-[0.14em] text-[#1E7A45]">Por qué Tiza.ia</span>
+      <h2 id="titulo-beneficios" class="font-titulos text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[#143D2A] max-sm:text-[30px]">Decisiones institucionales con respaldo</h2>
+    </div>
+    <div class="flex items-start gap-4">
+      <span aria-hidden="true" class="flex size-[52px] shrink-0 items-center justify-center rounded-[14px] border-[1.5px] border-[#9BCFAA] text-[#1E7A45]"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M3 7h18M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></svg></span>
+      <div><h3 class="mb-1 font-titulos text-[21px] font-bold text-[#143D2A]">Orientación especializada</h3><p class="text-[#4A5A50]">Centrada en normativa educativa colombiana, no en respuestas genéricas.</p></div>
+    </div>
+    <div class="flex items-start gap-4">
+      <span aria-hidden="true" class="flex size-[52px] shrink-0 items-center justify-center rounded-[14px] border-[1.5px] border-[#9BCFAA] text-[#1E7A45]"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg></span>
+      <div><h3 class="mb-1 font-titulos text-[21px] font-bold text-[#143D2A]">Gestión por casos</h3><p class="text-[#4A5A50]">Organiza cada situación y consulta el historial de tus conversaciones cuando lo necesites.</p></div>
+    </div>
+    <div class="flex items-start gap-4">
+      <span aria-hidden="true" class="flex size-[52px] shrink-0 items-center justify-center rounded-[14px] border-[1.5px] border-[#9BCFAA] text-[#1E7A45]"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></span>
+      <div><h3 class="mb-1 font-titulos text-[21px] font-bold text-[#143D2A]">Respuestas con sustento</h3><p class="text-[#4A5A50]">Rápidas y claras, con referencias normativas para que puedas verificarlas.</p></div>
+    </div>
+    <div class="flex items-start gap-4">
+      <span aria-hidden="true" class="flex size-[52px] shrink-0 items-center justify-center rounded-[14px] border-[1.5px] border-[#9BCFAA] text-[#1E7A45]"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+      <div><h3 class="mb-1 font-titulos text-[21px] font-bold text-[#143D2A]">Privacidad primero</h3><p class="text-[#4A5A50]">Tus consultas son privadas y se guardan cifradas; no necesitas escribir datos de estudiantes ni de menores.</p></div>
+    </div>
+  </div>
+
+  <div class="pizarra sobre-bosque flex flex-[1_1_440px] flex-col gap-3.5 rounded-[28px] p-8 text-white shadow-[0_24px_50px_rgba(20,61,42,0.25)]" role="img" aria-label="Ilustración de ejemplo del historial de consultas">
+    <div class="flex items-center justify-between">
+      <span class="font-titulos text-xl font-bold">Mis consultas</span>
+      <span class="text-[13px] text-[#CFE6D6]">Ejemplo ilustrativo</span>
+    </div>
+    <div class="flex flex-col gap-1.5 rounded-2xl border border-white/[0.18] bg-white/10 p-4">
+      <div class="flex justify-between gap-2.5"><span class="font-semibold">Datos de familias en la matrícula</span><span class="shrink-0 self-start rounded-full bg-[#5BCB78] px-2.5 py-0.5 text-xs font-bold text-[#0F3220]">Hoy</span></div>
+      <span class="text-sm text-[#CFE6D6]">Protección de datos</span>
+    </div>
+    <div class="flex flex-col gap-1.5 rounded-2xl border border-white/[0.18] bg-white/10 p-4">
+      <div class="flex justify-between gap-2.5"><span class="font-semibold">Protocolo ante situación de convivencia</span><span class="shrink-0 self-start rounded-full bg-[#F2CF7A] px-2.5 py-0.5 text-xs font-bold text-[#3A2A00]">Ayer</span></div>
+      <span class="text-sm text-[#CFE6D6]">Convivencia escolar</span>
+    </div>
+    <div class="flex flex-col gap-1.5 rounded-2xl border border-white/[0.18] bg-white/10 p-4">
+      <div class="flex justify-between gap-2.5"><span class="font-semibold">Cobro de certificados</span><span class="shrink-0 self-start rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-[#143D2A]">Esta semana</span></div>
+      <span class="text-sm text-[#CFE6D6]">Matrícula y costos</span>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="titulo-limites" class="mx-auto max-w-[1200px] px-5 pb-[88px] sm:px-10">
+  <div class="flex flex-wrap gap-8 rounded-[28px] border border-[#DCE5DD] bg-white p-10 max-sm:p-6">
+    <div class="flex flex-[1_1_300px] flex-col gap-2.5">
+      <h2 id="titulo-limites" class="font-titulos text-[30px] font-bold leading-[1.15] text-[#143D2A] max-sm:text-[24px]">Transparencia sobre lo que hace la IA</h2>
+      <p class="text-[#4A5A50]">Tiza.ia te ayuda a prepararte y a decidir mejor. Las decisiones con efectos legales deben validarse con un abogado.</p>
+    </div>
+    <div class="flex-[1_1_260px]">
+      <h3 class="mb-2.5 text-base font-bold text-[#1E7A45]">Lo que sí hace</h3>
+      <ul class="flex list-disc flex-col gap-1.5 pl-5 text-[#2C3A31]">
+        <li>Orienta sobre la normativa aplicable.</li>
+        <li>Sugiere pasos y documentos.</li>
+        <li>Organiza tus casos y su historial.</li>
+      </ul>
+    </div>
+    <div class="flex-[1_1_260px]">
+      <h3 class="mb-2.5 text-base font-bold text-[#8A3A22]">Lo que no hace</h3>
+      <ul class="flex list-disc flex-col gap-1.5 pl-5 text-[#2C3A31]">
+        <li>No sustituye la asesoría de un abogado.</li>
+        <li>No toma decisiones por la institución.</li>
+        <li>No necesita datos personales de estudiantes.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="planes" aria-labelledby="titulo-planes" class="bg-[#EAF1EB]">
+  <div class="mx-auto flex max-w-[1200px] flex-col gap-10 px-5 py-20 sm:px-10">
+    <div class="flex flex-col items-center gap-2.5 text-center">
+      <span class="text-[13px] font-bold uppercase tracking-[0.14em] text-[#1E7A45]">Planes</span>
+      <h2 id="titulo-planes" class="font-titulos text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[#143D2A] max-sm:text-[30px]">Empieza hoy, crece con tu institución</h2>
+      <p class="max-w-[520px] text-[#4A5A50]">Por ahora no hay cobros ni suscripciones: puedes crear tu cuenta y probar la plataforma.</p>
+    </div>
+    <div class="mx-auto grid w-full max-w-[860px] grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-stretch gap-5">
+      <div class="flex flex-col gap-4 rounded-3xl border border-[#DCE5DD] bg-white p-[30px]">
+        <h3 class="font-titulos text-[22px] font-bold text-[#143D2A]">Básico</h3>
+        <div class="font-titulos text-[40px] font-bold leading-tight text-[#143D2A]">$20.000<span class="text-base font-medium text-[#4A5A50]"> COP / mes</span></div>
+        <p class="text-[#4A5A50]">Para empezar a consultar con orden.</p>
+        <ul class="flex list-disc flex-col gap-1.5 pl-5 text-[#2C3A31]"><li>Consultas jurídicas asistidas por IA</li><li>Historial de conversaciones propio</li><li>Contexto independiente por caso</li></ul>
+        <a th:href="@{/login(registro=true)}" class="mt-auto flex min-h-12 items-center justify-center rounded-xl border-[1.5px] border-[#1F5A3F] font-bold text-[#1F5A3F] no-underline hover:text-[#1F5A3F]">Crear cuenta gratis</a>
+      </div>
+      <div class="pizarra sobre-bosque flex flex-col gap-4 rounded-3xl p-[30px] text-white shadow-[0_20px_40px_rgba(20,61,42,0.25)]">
+        <div class="flex items-center justify-between"><h3 class="font-titulos text-[22px] font-bold">Avanzado</h3><span class="rounded-full bg-[#5BCB78] px-2.5 py-[3px] text-xs font-bold text-[#0F3220]">Recomendado</span></div>
+        <div class="font-titulos text-[40px] font-bold leading-tight">$100.000<span class="text-base font-medium text-[#CFE6D6]"> COP / mes</span></div>
+        <p class="text-[#E4EFE7]">Para quienes además redactan documentos a partir de sus casos.</p>
+        <ul class="flex list-disc flex-col gap-1.5 pl-5 text-white"><li>Todo lo del plan Básico</li><li>Borradores de resoluciones rectorales</li><li>Actas y respuestas a peticiones</li></ul>
+        <a th:href="@{/login(registro=true)}" class="mt-auto flex min-h-12 items-center justify-center rounded-xl bg-[#5BCB78] font-bold text-[#0F3220] no-underline hover:text-[#0F3220]">Crear cuenta gratis</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="preguntas" aria-labelledby="titulo-preguntas" class="mx-auto flex max-w-[880px] flex-col gap-7 px-5 py-[88px] sm:px-10">
+  <h2 id="titulo-preguntas" class="text-center font-titulos text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[#143D2A] max-sm:text-[30px]">Preguntas frecuentes</h2>
+  <div class="flex flex-col gap-3">
+    <details open class="group rounded-2xl border border-[#DCE5DD] bg-white px-[22px] py-1">
+      <summary class="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold text-[#143D2A] [&::-webkit-details-marker]:hidden">¿Tiza.ia reemplaza a un abogado?<svg class="shrink-0 text-[#1E7A45] transition-transform group-open:rotate-180" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <p class="mb-[18px] text-[#4A5A50]">No. Ofrece orientación general para que llegues mejor preparado. Antes de tomar una decisión con efectos legales, valida las normas citadas con un abogado.</p>
+    </details>
+    <details class="group rounded-2xl border border-[#DCE5DD] bg-white px-[22px] py-1">
+      <summary class="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold text-[#143D2A] [&::-webkit-details-marker]:hidden">¿Qué normativa cubre?<svg class="shrink-0 text-[#1E7A45] transition-transform group-open:rotate-180" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <p class="mb-[18px] text-[#4A5A50]">Normativa educativa colombiana: convivencia escolar, protección de datos personales, matrícula y costos, debido proceso, educación inclusiva y manual de convivencia. Verifica siempre la vigencia de las normas citadas.</p>
+    </details>
+    <details class="group rounded-2xl border border-[#DCE5DD] bg-white px-[22px] py-1">
+      <summary class="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold text-[#143D2A] [&::-webkit-details-marker]:hidden">¿Cómo se protegen los datos de mi institución?<svg class="shrink-0 text-[#1E7A45] transition-transform group-open:rotate-180" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <p class="mb-[18px] text-[#4A5A50]">Cada consulta pertenece a su autor y solo esa persona puede verla, ni siquiera el administrador. El contenido se guarda cifrado y las contraseñas las gestiona un servicio de inicio de sesión seguro: Tiza.ia no las almacena.</p>
+    </details>
+    <details class="group rounded-2xl border border-[#DCE5DD] bg-white px-[22px] py-1">
+      <summary class="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold text-[#143D2A] [&::-webkit-details-marker]:hidden">¿Puedo usarlo con todo mi equipo directivo?<svg class="shrink-0 text-[#1E7A45] transition-transform group-open:rotate-180" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <p class="mb-[18px] text-[#4A5A50]">Sí: cada persona del equipo crea su propia cuenta y sus consultas son privadas. Compartir casos entre varias personas todavía no está disponible.</p>
+    </details>
+  </div>
+</section>
+
+<section aria-labelledby="titulo-cta" class="mx-auto max-w-[1200px] px-5 pb-[88px] sm:px-10">
+  <div class="pizarra sobre-bosque relative flex flex-col items-center gap-5 overflow-hidden rounded-[32px] px-12 py-16 text-center text-white max-sm:px-6 max-sm:py-12">
+    <h2 id="titulo-cta" class="max-w-[720px] font-titulos text-[46px] font-bold leading-[1.1] tracking-[-0.02em] max-sm:text-[30px]">La próxima duda normativa, <span class="text-[#5BCB78]">resuélvela con calma</span></h2>
+    <p class="max-w-[560px] text-lg text-[#E4EFE7]">Crea tu cuenta y haz tu primera consulta en minutos.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a th:if="${usuario == null}" th:href="@{/login(registro=true)}" class="inline-flex min-h-[54px] items-center rounded-[14px] bg-[#5BCB78] px-[26px] text-[17px] font-bold text-[#0F3220] no-underline shadow-[0_6px_0_#3C9A57] hover:text-[#0F3220]">Crear cuenta gratis</a>
+      <a th:if="${usuario == null}" th:href="@{/login}" class="inline-flex min-h-[54px] items-center rounded-[14px] border-[1.5px] border-white/55 px-[22px] text-[17px] font-semibold text-white no-underline hover:text-white">Ya tengo cuenta</a>
+      <a th:if="${usuario != null}" th:href="@{/app}" class="inline-flex min-h-[54px] items-center rounded-[14px] bg-[#5BCB78] px-[26px] text-[17px] font-bold text-[#0F3220] no-underline shadow-[0_6px_0_#3C9A57] hover:text-[#0F3220]">Ir a mis consultas</a>
+    </div>
+  </div>
+</section>
+
+<footer class="sobre-bosque bg-[#143D2A] text-[#CFE6D6]">
+  <div class="mx-auto flex max-w-[1200px] flex-wrap gap-x-16 gap-y-8 px-5 pb-8 pt-12 sm:px-10">
+    <div class="flex flex-[1_1_280px] flex-col gap-2.5">
+      <span class="font-titulos text-[26px] font-bold text-white">Tiza<span class="text-[#5BCB78]">.ia</span></span>
+      <span class="text-xs font-bold uppercase tracking-[0.18em]">Asistente jurídico educativo</span>
+      <p class="max-w-[340px] text-sm">Tiza.ia ofrece orientación general y no sustituye la asesoría de un abogado.</p>
+    </div>
+    <nav aria-label="Producto" class="flex flex-col gap-1 text-[15px]">
+      <span class="mb-1 font-bold text-white">Producto</span>
+      <a href="#como-funciona" class="py-1 text-[#CFE6D6]">Cómo funciona</a>
+      <a href="#temas" class="py-1 text-[#CFE6D6]">Temas</a>
+      <a href="#planes" class="py-1 text-[#CFE6D6]">Planes</a>
+      <a href="#preguntas" class="py-1 text-[#CFE6D6]">Preguntas frecuentes</a>
+    </nav>
+    <nav aria-label="Legal" class="flex flex-col gap-1 text-[15px]">
+      <span class="mb-1 font-bold text-white">Legal</span>
+      <a th:href="@{/terminos}" class="py-1 text-[#CFE6D6]">Términos de uso</a>
+      <a th:href="@{/privacidad}" class="py-1 text-[#CFE6D6]">Política de privacidad</a>
+    </nav>
+  </div>
+  <div class="mx-auto max-w-[1200px] border-t border-white/[0.12] px-5 pb-7 pt-[18px] text-[13px] sm:px-10">© 2026 Tiza.ia · Hecho en Colombia</div>
+</footer>
+</body>
+</html>

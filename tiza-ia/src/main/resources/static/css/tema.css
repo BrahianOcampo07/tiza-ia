@@ -1,0 +1,916 @@
+/*
+ * Fuente de estilos de Tiza IA (RF-10). Se compila con el CLI independiente de Tailwind:
+ *   tailwindcss -i tema.css -o app.css --minify
+ * app.css es un archivo generado y versionado; no se edita a mano.
+ *
+ * Sistema visual definitivo: estructura y componentes (superficies planas, bordes de 1 px,
+ * radio de 10 px, fuente del sistema, texto de hasta 24 px) con los colores de la identidad «Arte Tiza» (D5):
+ * verde bosque como acción principal, marfil como superficie lateral y salvia como acento.
+ * La pantalla de acceso conserva su propio diseño (prototipo del usuario) y por eso mantiene Poppins y sus tokens.
+ */
+@import "tailwindcss";
+@source "../../templates";
+@source "../js";
+/* La guía de uso trae sus propios estilos: no debe añadir clases a la hoja de la aplicación. */
+@source not "../../guia";
+@source not "../guia";
+
+/* Fuentes alojadas (SIL OFL 1.1; licencias en static/fuentes/). Subconjunto latino: cubre el español. */
+@font-face {
+  font-family: "Poppins";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fuentes/poppins-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fuentes/poppins-latin-700-normal.woff2") format("woff2");
+}
+
+@theme {
+  --color-verde-bosque: #1B4D37;
+  --color-verde-salvia: #5E8067;
+  --color-verde-tiza: #8FD19E;
+  /* Pantalla de acceso (réplica del prototipo): verdes más vivos que la paleta base. */
+  --color-pizarra: #14472F;
+  --color-acceso: #13693B;
+  --color-acceso-hover: #0F5A31;
+  --color-acceso-claro: #6FD07F;
+  --color-acceso-ia: #2E9E4F;
+  /* «.ia» del logotipo sobre fondos marfil: algo más oscuro para cumplir el contraste de texto grande (3:1). */
+  --color-acceso-ia-app: #268C47;
+  --color-marfil: #F4EEDC;
+  --color-gris-carbon: #2E2E2E;
+  --color-elevacion: #E6E3D2;
+  --color-borde: #C0C8B3;
+  --color-texto-suave: #605E5A;
+  --color-primario-hover: #133A29;
+  --color-lavado-info: #E8EDEA;
+  --color-lavado-exito: #ECEFEE;
+  --color-error: #A3301C;
+  /* Sistema de la aplicación (texto y superficies). */
+  --color-tinta: #1F2420;
+  --color-ceniza: #5B5F57;
+  --color-lateral: #F3ECDA;
+  --color-linea: #E3D9C1;
+  --color-linea-fuerte: #D9CEB2;
+  --color-velo: #0000000D;
+  --color-lavado-error: #FBE9E5;
+  /* Rediseño de la consulta (artefacto de diseño): lienzo cálido, burbuja, menta y ámbar. */
+  --color-lienzo: #FBFAF6;
+  --color-burbuja: #EDE4CC;
+  --color-menta: #E3EDE5;
+  --color-menta-suave: #E9F1EB;
+  --color-ambar: #FBEFD5;
+  --color-ambar-texto: #6E4700;
+  --color-hueso: #E0D5BA;
+  --color-division: #ECEDE6;
+  /* Barra lateral (tablero verde), compartida por la consulta y la administración. */
+  --color-lateral-fondo: #133A29;
+  --color-lateral-texto: #F4F1E8;
+  --color-lateral-suave: #CFE0D4;
+  --color-lateral-rotulo: #B9CEC0;
+  --color-lateral-acento: #5BCB78;
+  --color-lateral-activo: #E0A82E;
+  --color-lateral-peligro: #F2B8AA;
+
+  --font-titulos: "Poppins", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-texto: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Titulares con serifa (el diseño usa Fraunces; sin la fuente alojada cae a Georgia). */
+  --font-display: Fraunces, "Iowan Old Style", Georgia, serif;
+
+  /* Anchos de contenido de las páginas de la aplicación y de la administración. */
+  --container-pagina: 1040px;
+  --container-pagina-media: 860px;
+  --container-pagina-estrecha: 640px;
+  --container-barra: 272px;
+
+  --radius-boton: 12px;
+  --radius-tarjeta: 10px;
+  --radius-tarjeta-grande: 16px;
+}
+
+@keyframes latido {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-texto);
+  }
+
+  /* Foco visible en toda la interfaz; sobre fondo bosque el contorno es marfil. */
+  :focus-visible {
+    outline: 2px solid var(--color-verde-bosque);
+    outline-offset: 2px;
+  }
+
+  .sobre-bosque :focus-visible,
+  .sobre-bosque:focus-visible {
+    outline-color: var(--color-marfil);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* --- Aplicación (DESIGN_NEW): planos, borde fino, radio 10 px --- */
+  .btn-primario {
+    @apply inline-flex min-h-10 items-center justify-center rounded-boton bg-verde-bosque px-4 py-2 text-sm font-medium text-white no-underline hover:bg-primario-hover disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-fantasma {
+    @apply inline-flex min-h-10 items-center justify-center rounded-boton border border-linea bg-white px-4 py-2 text-sm font-medium text-tinta no-underline hover:bg-velo;
+  }
+
+  .btn-pildora {
+    @apply inline-flex min-h-10 w-full items-center justify-center rounded-full border border-linea bg-white px-4 text-sm font-medium text-tinta no-underline hover:border-linea-fuerte;
+  }
+
+  /* Elementos del historial sobre el tablero verde de la barra lateral. */
+  .item-lateral {
+    @apply relative flex min-h-9 items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-[13.5px] text-[#DCE8DF] no-underline transition-colors duration-150 hover:bg-white/10;
+  }
+
+  /* Conversación abierta: fondo claro translúcido, texto blanco en negrita. */
+  .item-lateral[aria-current="page"] {
+    @apply bg-[#F4F1E8]/[0.13] font-semibold text-white;
+  }
+
+  /* Tablero de pizarrón: verde con dos luces suaves (barra lateral, burbuja del usuario y compositor). */
+  .tablero {
+    background-color: #1B4D37;
+    background-image: radial-gradient(ellipse at 12% 0%, rgba(255, 255, 255, 0.08), transparent 50%),
+      radial-gradient(ellipse at 100% 100%, rgba(0, 0, 0, 0.25), transparent 55%);
+  }
+
+  /* --- Estructura compartida de la aplicación y de la administración --- */
+  /* Barra lateral: cajón en móvil, columna fija en escritorio. Debe ir después de .tablero para imponer su fondo. */
+  .barra-lateral {
+    @apply fixed bottom-0 left-0 top-15 z-20 flex w-(--container-barra) max-w-full shrink-0 -translate-x-full flex-col gap-3.5 bg-lateral-fondo px-3.5 py-4.5 text-lateral-texto invisible transition-[translate,visibility,width] duration-200 ease-out lg:static lg:h-dvh lg:translate-x-0 lg:visible;
+  }
+
+  .rotulo-lateral {
+    @apply text-xs font-semibold uppercase tracking-[0.08em] text-lateral-rotulo;
+  }
+
+  .btn-icono-lateral {
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] text-lateral-suave transition-colors hover:bg-white/10;
+  }
+
+  .tira-movil {
+    @apply flex h-15 shrink-0 items-center gap-1 border-b border-division bg-lienzo px-2 lg:hidden;
+  }
+
+  .btn-icono {
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-black/5;
+  }
+
+  .boton-cuenta {
+    @apply flex w-full items-center gap-2.5 rounded-xl border-0 bg-transparent px-1.5 py-2 text-left text-lateral-texto transition-colors hover:bg-white/10;
+  }
+
+  .avatar-cuenta {
+    @apply inline-flex size-[34px] shrink-0 items-center justify-center rounded-full bg-lateral-texto font-bold text-lateral-fondo;
+  }
+
+  .menu-cuenta {
+    @apply absolute bottom-full left-0 z-30 mb-2 w-64 flex-col rounded-[14px] border border-hueso bg-white p-1.5 text-tinta shadow-[0_10px_28px_rgba(0,0,0,0.25)] [&:not([hidden])]:flex;
+  }
+
+  .dialogo {
+    @apply m-auto w-[min(92vw,26rem)] rounded-[14px] border border-hueso bg-white p-0 text-tinta shadow-[0_10px_28px_rgba(60,50,20,0.18)] backdrop:bg-black/50;
+  }
+
+  /* Fila del historial: el enlace ocupa todo el ancho y el botón de opciones (tres puntos) se superpone a la derecha. */
+  .fila-historial {
+    @apply relative;
+  }
+
+  .fila-historial .item-lateral {
+    @apply pr-10;
+  }
+
+  .boton-fila {
+    @apply absolute right-1 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-lateral-suave opacity-0 transition-opacity hover:bg-white/15 group-focus-within:opacity-100 group-hover:opacity-100 aria-expanded:bg-white/15 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100;
+  }
+
+  /* Menú emergente de una conversación (tablero claro, como el menú de cuenta). */
+  .menu-fila {
+    @apply fixed z-40 w-52 flex-col rounded-[14px] border border-hueso bg-white p-1.5 text-tinta shadow-[0_10px_28px_rgba(0,0,0,0.25)] [&:not([hidden])]:flex;
+  }
+
+  /* --- Compositor de la consulta: una sola estructura con dos formas (nueva consulta y seguimiento) --- */
+  .compositor[data-forma="grande"] {
+    @apply flex flex-col gap-1.5 rounded-[20px] pb-2.5 pl-[18px] pr-3 pt-3.5 shadow-[0_6px_18px_rgba(19,58,41,0.14)];
+  }
+
+  .compositor[data-forma="compacto"] {
+    @apply flex items-end gap-1.5 rounded-[20px] py-1.5 pl-[18px] pr-1.5 shadow-[0_6px_18px_rgba(19,58,41,0.14)];
+  }
+
+  .compositor[data-forma="grande"] .compositor-campo {
+    @apply pt-1 text-[15.5px] leading-[1.6];
+  }
+
+  .compositor[data-forma="compacto"] .compositor-campo {
+    @apply min-w-0 flex-1 py-[9px] text-[15px];
+  }
+
+  .compositor[data-forma="grande"] .compositor-acciones {
+    @apply justify-end;
+  }
+
+  .compositor[data-forma="compacto"] .compositor-acciones {
+    @apply shrink-0 self-end;
+  }
+
+  /* --- Respuesta de la IA: texto con Markdown, estados y referencias jurídicas --- */
+  .markdown {
+    @apply wrap-anywhere text-[15px] leading-[1.7] text-[#1E2A23] max-sm:text-[14.5px];
+  }
+
+  .markdown > * + * {
+    @apply mt-3;
+  }
+
+  .markdown h3 {
+    @apply mt-5 text-base font-semibold leading-snug text-tinta;
+  }
+
+  .markdown h4 {
+    @apply mt-4 text-[15px] font-semibold text-tinta;
+  }
+
+  .markdown ul {
+    @apply list-disc pl-6;
+  }
+
+  .markdown ol {
+    @apply list-decimal pl-6;
+  }
+
+  .markdown li + li {
+    @apply mt-1;
+  }
+
+  .markdown li > :is(ul, ol) {
+    @apply mt-1;
+  }
+
+  .markdown blockquote {
+    @apply border-l-4 border-verde-salvia bg-menta-suave px-4 py-2 text-[#2C3A32];
+  }
+
+  .markdown hr {
+    @apply border-linea;
+  }
+
+  .markdown a {
+    @apply font-medium text-verde-bosque underline underline-offset-2;
+  }
+
+  .markdown code {
+    @apply rounded bg-lateral px-1 py-0.5 font-mono text-[0.9em];
+  }
+
+  .markdown pre {
+    @apply overflow-x-auto rounded-[10px] bg-lateral p-3 text-sm;
+  }
+
+  .markdown pre code {
+    @apply bg-transparent p-0;
+  }
+
+  .markdown .tabla-md {
+    @apply overflow-x-auto rounded-[10px] border border-linea;
+  }
+
+  .markdown table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .markdown th {
+    @apply border-b border-linea bg-lateral px-3 py-2 font-semibold;
+  }
+
+  .markdown td {
+    @apply border-b border-linea px-3 py-2 align-top;
+  }
+
+  .markdown tr:last-child td {
+    @apply border-b-0;
+  }
+
+  /* Norma o sentencia citada por la IA: no está verificada, se distingue con subrayado punteado. */
+  .markdown .referencia {
+    @apply cursor-help underline decoration-dotted decoration-2 underline-offset-4;
+    text-decoration-color: var(--color-ambar-texto);
+  }
+
+  /* Cursor suave al final del texto mientras se genera (con movimiento reducido queda fijo). */
+  .generando .markdown > :is(p, h3, h4):last-child::after,
+  .generando .markdown > :is(ul, ol):last-child > li:last-child::after {
+    content: "";
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    margin-left: 3px;
+    vertical-align: -0.15em;
+    border-radius: 2px;
+    background: var(--color-verde-bosque);
+    animation: latido 1.1s ease-in-out infinite;
+  }
+
+  .aparece {
+    animation: aparecer 220ms ease-out both;
+  }
+
+  .btn-peligro {
+    @apply inline-flex min-h-10 items-center justify-center rounded-boton bg-error px-4 py-2 text-sm font-medium text-white no-underline hover:bg-[#8A2616] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  /* Botón de opción («Armar paso a paso»). */
+  .chip {
+    @apply min-h-9 rounded-full border-[1.5px] border-[#DADDD4] bg-white px-3 text-[13.5px] font-medium text-[#141A16] transition-colors hover:border-[#B9C0B3];
+  }
+
+  .chip[aria-pressed="true"] {
+    @apply border-[#1B4D37] bg-[#1B4D37] font-semibold text-white;
+  }
+
+  /* Fondo de pizarrón de la portada: verde con dos luces suaves. */
+  .pizarra {
+    background-color: #1F5A3F;
+    background-image: radial-gradient(ellipse at 18% 8%, rgba(255, 255, 255, 0.08), transparent 55%),
+      radial-gradient(ellipse at 85% 95%, rgba(0, 0, 0, 0.2), transparent 60%);
+  }
+
+  /* Elemento del menú de cuenta (menú emergente). */
+  .item-menu {
+    @apply flex min-h-10 items-center gap-2.5 rounded-[10px] px-3 text-[13.5px] text-tinta no-underline transition-colors hover:bg-lateral focus-visible:bg-lateral;
+  }
+
+  .campo {
+    @apply w-full rounded-tarjeta border border-linea-fuerte bg-white px-3.5 py-2.5 text-base text-tinta placeholder:text-ceniza;
+  }
+
+  .campo[aria-invalid="true"] {
+    @apply border-error;
+  }
+
+  .tarjeta {
+    @apply rounded-tarjeta border border-linea bg-white p-4;
+  }
+
+  .btn-texto {
+    @apply inline-flex min-h-8 items-center rounded-boton px-2.5 text-sm font-medium text-ceniza hover:bg-velo hover:text-tinta;
+  }
+
+  .ejemplo {
+    @apply min-h-11 w-full rounded-tarjeta border border-linea bg-white px-4 py-2.5 text-left text-sm text-tinta hover:bg-velo;
+  }
+
+  /* Insignia de bordes rectos, a propósito (DESIGN_NEW). */
+  .etiqueta {
+    @apply inline-flex items-center bg-lateral px-2 py-0.5 text-sm font-medium text-tinta;
+  }
+
+  /* Insignias de estado (cuenta y suscripción): verde = bien, ámbar = atención, rojo = problema. */
+  .etiqueta-ok {
+    @apply bg-menta text-verde-bosque;
+  }
+
+  .etiqueta-alerta {
+    @apply bg-ambar text-ambar-texto;
+  }
+
+  .etiqueta-error {
+    @apply bg-lavado-error text-error;
+  }
+
+  .etiqueta-neutra {
+    @apply bg-lateral text-tinta;
+  }
+
+  /* Pestañas de navegación (enlaces; la activa lleva aria-current). */
+  .pestana {
+    @apply -mb-px inline-flex min-h-11 items-center border-b-2 border-transparent px-4 text-sm font-medium text-ceniza no-underline hover:text-tinta;
+  }
+
+  .pestana[aria-current="page"] {
+    @apply border-verde-bosque font-semibold text-tinta;
+  }
+
+  .salto {
+    @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-boton focus:bg-white focus:px-4 focus:py-2 focus:text-tinta focus:ring-1 focus:ring-linea-fuerte;
+  }
+
+    /* --- Pantalla de acceso (réplica del prototipo del usuario) --- */
+  /* La pantalla de acceso cabe siempre en la ventana, sin desplazamiento: el tamaño base (rem) sigue
+     a la altura y al ancho disponibles, y todo lo medido en rem se escala en proporción. */
+  html.escala-acceso {
+    font-size: clamp(8px, min(1.62vh, 4.1vw), 16px);
+  }
+
+  .btn-acceso {
+    @apply inline-flex min-h-13 items-center justify-center rounded-[0.9rem] bg-acceso px-5 py-3 text-lg font-semibold text-white no-underline hover:bg-acceso-hover;
+  }
+
+  .btn-google {
+    @apply inline-flex min-h-13 items-center justify-center gap-3 rounded-[0.9rem] border border-borde bg-white px-5 py-3 text-base font-semibold text-gris-carbon no-underline hover:bg-elevacion disabled:cursor-default disabled:hover:bg-white;
+  }
+
+  .campo-acceso {
+    @apply rounded-[0.9rem] border-borde py-3.5;
+  }
+}
+
+/* --- Barra lateral plegada (solo escritorio): columna de iconos; las etiquetas siguen disponibles para lectores.
+   Fuera de las capas a propósito: debe imponerse a las utilidades (w-[280px], flex) de la barra. --- */
+  @media (min-width: 64rem) {
+    #barra-lateral[data-colapsada="true"] {
+      width: 4rem;
+    }
+
+    #barra-lateral[data-colapsada="true"] .solo-expandida {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    #barra-lateral[data-colapsada="true"] .solo-expandida-bloque {
+      display: none;
+    }
+
+    #barra-lateral[data-colapsada="true"] .cabecera-barra {
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    #barra-lateral[data-colapsada="true"] .cabecera-barra > div > a span {
+      display: none;
+    }
+
+    #barra-lateral[data-colapsada="true"] {
+      padding-inline: 0.5rem;
+    }
+
+    #barra-lateral[data-colapsada="true"] .tarjeta-institucion,
+    #barra-lateral[data-colapsada="true"] .nueva-consulta,
+    #barra-lateral[data-colapsada="true"] #boton-cuenta {
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    #barra-lateral[data-colapsada="true"] .item-lateral {
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    #barra-lateral[data-colapsada="true"] .icono-plegar {
+      transform: rotate(180deg);
+    }
+  }
+
+
+/* --- Estado de entrega del mensaje (✓ enviado, ✓✓ visto) --- */
+.entrega {
+  display: inline-flex;
+  align-items: center;
+  color: #6B756E;
+  transition: color 0.25s ease;
+}
+.entrega svg { display: none; }
+.entrega[data-estado="enviando"] { opacity: 0.55; }
+.entrega[data-estado="enviando"] .entrega-uno,
+.entrega[data-estado="enviado"] .entrega-uno { display: block; }
+.entrega[data-estado="visto"] { color: #2A7A4B; }
+.entrega[data-estado="visto"] .entrega-doble { display: block; animation: aparecer 0.25s ease-out; }
+
+/* --- Barra de desplazamiento minimalista: fina, redondeada y discreta; se ensancha un poco al señalarla --- */
+:root {
+  --scroll-pulgar: #C3C9BF;
+  --scroll-pulgar-activo: #8F9A91;
+}
+.tablero, .barra-lateral {
+  --scroll-pulgar: rgba(244, 241, 232, 0.28);
+  --scroll-pulgar-activo: rgba(244, 241, 232, 0.55);
+}
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--scroll-pulgar);
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active {
+    background-color: var(--scroll-pulgar-activo);
+    border-width: 3px;
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--scroll-pulgar) transparent; }
+}
+
+/* --- Plan y ajustes: ventana emergente con secciones --- */
+.ajustes {
+  width: min(94vw, 44rem);
+  height: min(88dvh, 31rem);
+}
+.ajustes[open] {
+  display: flex;
+  flex-direction: column;
+  animation: aparecer 0.2s ease-out;
+}
+.ajustes-cuerpo {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
+  padding: 8px 12px 16px;
+}
+.ajustes-tabs {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 10.5rem;
+}
+.ajustes-tab {
+  min-height: 40px;
+  border-radius: 10px;
+  padding: 0 12px;
+  text-align: left;
+  font-size: 0.875rem;
+  color: #3B4A41;
+  transition: background-color 0.15s;
+}
+.ajustes-tab:hover { background-color: #F3F4EE; }
+.ajustes-tab[aria-selected="true"] {
+  background-color: #EAF2EC;
+  color: #1B4D37;
+  font-weight: 600;
+}
+.ajustes-paneles {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 4px 8px 4px 12px;
+  border-left: 1px solid #ECEDE6;
+}
+.ajustes-panel {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+.ajustes-enlace {
+  margin-top: auto;
+  padding-top: 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #1B4D37;
+  text-decoration: underline;
+}
+.ajustes-cerrar {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: #4F5D54;
+}
+.ajustes-cerrar:hover { background-color: #F1F2EC; }
+.ajustes-grupo { margin: 0 0 20px; border: 0; padding: 0; }
+.ajustes-grupo > legend { margin-bottom: 8px; font-size: 0.875rem; font-weight: 600; }
+
+/* Selector segmentado (botones de radio accesibles con aspecto de píldora) */
+.segmentado {
+  display: inline-flex;
+  gap: 2px;
+  border-radius: 12px;
+  background-color: #F1F2EC;
+  padding: 3px;
+}
+.segmentado label { position: relative; }
+.segmentado input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.segmentado span {
+  display: block;
+  min-height: 36px;
+  border-radius: 9px;
+  padding: 7px 14px;
+  font-size: 0.875rem;
+  color: #3B4A41;
+  transition: background-color 0.15s, color 0.15s;
+}
+.segmentado input:checked + span {
+  background-color: #fff;
+  color: #1B4D37;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+.segmentado input:focus-visible + span { outline: 2px solid #1B4D37; outline-offset: 2px; }
+
+/* Interruptor (checkbox con role=switch) */
+.ajustes-interruptor { position: relative; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.ajustes-interruptor input { position: absolute; z-index: 1; width: 40px; height: 24px; opacity: 0; margin: 0; cursor: pointer; }
+.interruptor-pista {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background-color: #7F8A82;
+  transition: background-color 0.2s;
+}
+.interruptor-pista::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #fff;
+  transition: transform 0.2s;
+}
+.ajustes-interruptor input:checked ~ .interruptor-pista { background-color: #2A7A4B; }
+.ajustes-interruptor input:checked ~ .interruptor-pista::after { transform: translateX(16px); }
+.ajustes-interruptor input:focus-visible ~ .interruptor-pista { outline: 2px solid #1B4D37; outline-offset: 2px; }
+
+/* Barra de uso (consultas y tokens) */
+.barra-uso { height: 8px; margin-top: 6px; overflow: hidden; border-radius: 999px; background-color: #E8EAE3; }
+.barra-uso-relleno { display: block; height: 100%; border-radius: 999px; background-color: #2A7A4B; transition: width 0.4s ease; }
+.barra-uso-relleno[data-nivel="alto"] { background-color: #A66A00; }
+.barra-uso-relleno[data-nivel="critico"] { background-color: #B3261E; }
+
+/* Vista previa de la conversación en «Apariencia» */
+.ajustes-vista-previa {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid #ECEDE6;
+  border-radius: 14px;
+  background-color: #FBFAF6;
+  padding: 14px;
+}
+.vista-previa-usuario { align-self: flex-end; border-radius: 18px; padding: 8px 14px; color: #F4F1E8; }
+
+@media (max-width: 40rem) {
+  .ajustes { height: min(92dvh, 34rem); }
+  .ajustes-cuerpo { flex-direction: column; }
+  .ajustes-tabs { flex-direction: row; width: auto; overflow-x: auto; }
+  .ajustes-tab { flex: none; }
+  .ajustes-paneles { border-left: 0; border-top: 1px solid #ECEDE6; padding: 12px 4px 4px; }
+}
+
+/* --- Preferencias de apariencia (atributos de <html> puestos por preferencias.js) --- */
+html[data-texto="pequeno"] .markdown { font-size: 14px; }
+html[data-texto="grande"] .markdown { font-size: 17px; }
+html[data-texto="pequeno"] [data-mensaje-usuario] > p,
+html[data-texto="pequeno"] .vista-previa-usuario { font-size: 13.5px; }
+html[data-texto="grande"] [data-mensaje-usuario] > p,
+html[data-texto="grande"] .vista-previa-usuario { font-size: 16.5px; }
+html[data-densidad="compacta"] #lista-mensajes { gap: 14px; }
+html[data-densidad="compacta"] .markdown { line-height: 1.5; }
+html[data-densidad="compacta"] .markdown > * + * { margin-top: 6px; }
+html[data-movimiento="reducido"] *, html[data-movimiento="reducido"] ::before, html[data-movimiento="reducido"] ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* --- Tema oscuro ---
+   Se activa con data-tema="oscuro" en <html> (preferencias-inicial.js lo resuelve desde la preferencia o desde el sistema).
+   La portada y la pantalla de acceso (data-sin-tema) conservan su diseño propio. Va sin capa, a propósito, para imponerse a las
+   utilidades de Tailwind. Los colores se cambian por variables; los pocos colores fijos de las plantillas se sustituyen abajo. */
+html[data-tema="oscuro"]:not([data-sin-tema]) {
+  color-scheme: dark;
+  --color-lienzo: #101512;
+  --color-superficie: #171E1A;
+  --color-tinta: #E9EEE8;
+  --color-ceniza: #A9B2AA;
+  --color-texto-suave: #A9B2AA;
+  --color-lateral: #1D2620;
+  --color-linea: #2A352E;
+  --color-linea-fuerte: #3A473E;
+  --color-borde: #3A473E;
+  --color-elevacion: #222B25;
+  --color-division: #232C26;
+  --color-hueso: #35413A;
+  --color-velo: #FFFFFF14;
+  --color-burbuja: #1F2B24;
+  --color-menta: #183324;
+  --color-menta-suave: #172A1F;
+  --color-ambar: #35290E;
+  --color-ambar-texto: #F2CF86;
+  --color-lavado-info: #18231D;
+  --color-lavado-exito: #18231D;
+  --color-lavado-error: #3A1D18;
+  --color-error: #FF9C8A;
+  --color-verde-bosque: #86D79F;
+  --color-verde-salvia: #6F9A7B;
+  --color-acceso-ia-app: #5BCB78;
+  --scroll-pulgar: #3C4A41;
+  --scroll-pulgar-activo: #5C6E62;
+}
+html[data-tema="oscuro"]:not([data-sin-tema]) .bg-white { background-color: var(--color-superficie); }
+.medidor-contexto { accent-color: var(--color-verde-bosque); }
+.medidor-contexto[data-nivel="alto"] { accent-color: var(--color-ambar-texto); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .btn-primario,
+html[data-tema="oscuro"]:not([data-sin-tema]) [class~="bg-[#1B4D37]"] { background-color: #5BCB78; color: #0F3220; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .btn-primario:hover:not(:disabled),
+html[data-tema="oscuro"]:not([data-sin-tema]) [class~="bg-[#1B4D37]"]:hover { background-color: #6FD88A; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .btn-peligro { background-color: #B3261E; color: #fff; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .btn-peligro:hover:not(:disabled) { background-color: #9A1F18; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .btn-icono:hover,
+html[data-tema="oscuro"]:not([data-sin-tema]) [class~="hover:bg-black/5"]:hover { background-color: #FFFFFF14; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .dialogo { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .dialogo::backdrop { background-color: rgba(0, 0, 0, 0.7); }
+/* Colores fijos de las plantillas */
+html[data-tema="oscuro"]:not([data-sin-tema]) :is([class~="text-[#141A16]"], [class~="text-[#22322A]"], [class~="text-[#1E2A23]"], [class~="text-[#2C3A32]"], [class~="text-[#3A3F37]"]) { color: var(--color-tinta); }
+html[data-tema="oscuro"]:not([data-sin-tema]) :is([class~="text-[#3B4A41]"], [class~="aria-[selected=false]:text-[#3B4A41]"], [class~="text-[#4F5D54]"], [class~="text-[#4A5A50]"], [class~="text-[#5F6B63]"], [class~="text-[#6B756E]"]) { color: var(--color-ceniza); }
+html[data-tema="oscuro"]:not([data-sin-tema]) [class~="text-[#1B4D37]"] { color: var(--color-verde-bosque); }
+html[data-tema="oscuro"]:not([data-sin-tema]) :is([class~="text-[#5A3A00]"], [class~="hover:text-[#5A3A00]"]) { color: var(--color-ambar-texto); }
+html[data-tema="oscuro"]:not([data-sin-tema]) [class~="text-[#7E2414]"] { color: #FFB4A5; }
+html[data-tema="oscuro"]:not([data-sin-tema]) [class~="text-[#5A2A20]"] { color: #F2C4BA; }
+html[data-tema="oscuro"]:not([data-sin-tema]) :is([class~="border-[#E3E5DD]"], [class~="border-[#DCDFD6]"], [class~="border-[#ECEDE6]"], [class~="border-[#EEEFE9]"]) { border-color: var(--color-linea); }
+html[data-tema="oscuro"]:not([data-sin-tema]) [class~="border-[#F0C8BE]"] { border-color: #6B352B; }
+html[data-tema="oscuro"]:not([data-sin-tema]) [class~="hover:border-[#C9CDC4]"]:hover { border-color: var(--color-linea-fuerte); }
+html[data-tema="oscuro"]:not([data-sin-tema]) [class~="hover:bg-[#FBFAF6]"]:hover { background-color: var(--color-elevacion); }
+html[data-tema="oscuro"]:not([data-sin-tema]) [class~="bg-[#EAF2EC]"] { background-color: var(--color-menta); }
+html[data-tema="oscuro"]:not([data-sin-tema]) [class~="bg-[#ECEDE6]"] { background-color: var(--color-linea); }
+/* Pestañas «Sugerencias» / «Armar paso a paso»: la activa se invierte (clara sobre fondo oscuro). */
+html[data-tema="oscuro"]:not([data-sin-tema]) [role="tab"][aria-selected="true"][class~="bg-[#141A16]"] { background-color: #E9EEE8; color: #101512; }
+/* Texto de la respuesta y componentes con colores propios */
+html[data-tema="oscuro"]:not([data-sin-tema]) .markdown { color: var(--color-tinta); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .markdown blockquote { color: var(--color-tinta); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .entrega { color: #8E9A91; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .entrega[data-estado="visto"] { color: #6FD88A; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .ajustes-tab { color: var(--color-ceniza); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .ajustes-tab:hover { background-color: var(--color-elevacion); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .ajustes-tab[aria-selected="true"] { background-color: var(--color-menta); color: var(--color-verde-bosque); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .ajustes-paneles,
+html[data-tema="oscuro"]:not([data-sin-tema]) .ajustes-vista-previa { border-color: var(--color-linea); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .ajustes-enlace { color: var(--color-verde-bosque); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .ajustes-cerrar { color: var(--color-ceniza); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .ajustes-cerrar:hover { background-color: var(--color-elevacion); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .segmentado { background-color: var(--color-elevacion); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .segmentado span { color: var(--color-ceniza); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .segmentado input:checked + span { background-color: var(--color-linea-fuerte); color: var(--color-tinta); box-shadow: none; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .segmentado input:focus-visible + span,
+html[data-tema="oscuro"]:not([data-sin-tema]) .ajustes-interruptor input:focus-visible ~ .interruptor-pista { outline-color: var(--color-verde-bosque); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .interruptor-pista { background-color: #55635A; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .ajustes-interruptor input:checked ~ .interruptor-pista { background-color: #2F8F55; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .barra-uso { background-color: var(--color-linea); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .barra-uso-relleno { background-color: #4FBF72; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .barra-uso-relleno[data-nivel="alto"] { background-color: #E0A82E; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .barra-uso-relleno[data-nivel="critico"] { background-color: #FF7A68; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .ajustes-vista-previa { background-color: var(--color-lienzo); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .chip { border-color: var(--color-linea-fuerte); color: var(--color-tinta); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .chip[aria-pressed="true"] { background-color: #5BCB78; border-color: #5BCB78; color: #0F3220; }
+html[data-tema="oscuro"]:not([data-sin-tema]) :is(.btn-fantasma, .btn-pildora, .menu-cuenta, .dialogo, .menu-fila, .chip, .campo, .tarjeta, .ejemplo) { background-color: var(--color-superficie); }
+html[data-tema="oscuro"]:not([data-sin-tema]) :is(.btn-fantasma, .ejemplo):hover { background-color: var(--color-elevacion); }
+html[data-tema="oscuro"]:not([data-sin-tema]) .chip[aria-pressed="true"] { background-color: #5BCB78; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .text-gris-carbon { color: var(--color-tinta); }
+
+/* --- Plan y ajustes, estilo de panel de configuración: ventana amplia, navegación con iconos y filas «texto + control» --- */
+.ajustes { width: min(94vw, 56rem); height: min(86dvh, 36rem); }
+.ajustes-encabezado { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 10px 22px; border-bottom: 1px solid var(--color-division); }
+.ajustes-cuerpo { gap: 0; padding: 0; }
+.ajustes-tabs { width: 13rem; padding: 12px 10px; gap: 2px; }
+.ajustes-tab { display: flex; align-items: center; gap: 10px; min-height: 38px; font-size: 13.5px; }
+.ajustes-tab svg { flex: none; }
+.ajustes-tab-grupo { margin-top: 10px; position: relative; }
+.ajustes-tab-grupo::before { content: ""; position: absolute; top: -6px; left: 8px; right: 8px; border-top: 1px solid var(--color-division); }
+.ajustes-paneles { padding: 18px 26px 18px 28px; }
+.ajustes-seccion { margin: 0 0 6px; font-family: var(--font-titulos); font-size: 1rem; font-weight: 600; }
+.ajuste-fila { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--color-division); }
+.ajuste-texto { min-width: 0; }
+.ajuste-rotulo { margin: 0; font-size: 14px; font-weight: 600; }
+.ajuste-desc { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--color-ceniza); }
+.ajustes-vista-previa { margin-top: 18px; }
+.ajustes-enlace { padding-top: 16px; }
+.ajustes-interruptor { cursor: pointer; }
+.ajustes-interruptor input { right: 0; left: auto; }
+.ajustes-interruptor { position: relative; }
+.ajustes-interruptor .interruptor-pista { order: 2; }
+/* Columna de navegación: las pestañas y, al final, el enlace a la guía de uso. */
+.ajustes-lateral { display: flex; flex: none; flex-direction: column; min-height: 0; overflow-y: auto; }
+.ajustes-guia { position: relative; margin: auto 10px 12px; text-decoration: none; }
+@media (max-width: 40rem) {
+  .ajustes-lateral { flex-direction: row; align-items: center; overflow: visible; }
+  .ajustes-lateral .ajustes-tabs { flex: 1; min-width: 0; }
+  .ajustes-guia { margin: 0 10px 0 0; }
+  .ajustes { height: min(92dvh, 38rem); }
+  .ajustes-tabs { width: auto; padding: 8px 10px; }
+  /* Solo icono, pero el nombre sigue disponible para lectores de pantalla (no display:none). */
+  .ajustes-tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ajustes-tab { position: relative; }
+  .ajustes-tab { justify-content: center; min-width: 44px; }
+  .ajustes-tab-grupo { margin-top: 0; }
+  .ajustes-tab-grupo::before { display: none; }
+  .ajustes-paneles { padding: 14px 16px; }
+  .ajuste-fila { flex-wrap: wrap; gap: 10px; }
+}
+
+/* --- Sistema de componentes compartido (usuario y administración) --- */
+:root { --color-superficie: #FFFFFF; }
+
+/* Compositor: fondo verde liso (sin degradado), foco y estados. */
+.compositor { background-image: none; background-color: #1B4D37; border: 1px solid rgba(244, 241, 232, 0.12); transition: border-color 0.15s, box-shadow 0.15s; }
+.compositor:hover { border-color: rgba(244, 241, 232, 0.28); }
+.compositor:focus-within { border-color: rgba(111, 216, 138, 0.7); box-shadow: 0 0 0 3px rgba(91, 203, 120, 0.28), 0 6px 18px rgba(19, 58, 41, 0.14); }
+.compositor[aria-busy="true"] .compositor-campo { opacity: 0.7; }
+.compositor-campo::placeholder { color: rgba(244, 241, 232, 0.78); opacity: 1; }
+.compositor .enviar { transition: transform 0.15s, background-color 0.15s, opacity 0.15s; }
+
+/* Avisos: una sola familia para información, éxito, atención y error. */
+.aviso { display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--color-linea); border-left-width: 3px; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; line-height: 1.45; }
+.aviso-barra { border-radius: 0; border-width: 0 0 1px; }
+.aviso-info { background-color: var(--color-lavado-info); border-left-color: var(--color-verde-salvia); color: var(--color-tinta); }
+.aviso-exito { background-color: var(--color-menta); border-left-color: #2F8A55; color: var(--color-tinta); }
+.aviso-alerta { background-color: var(--color-ambar); border-left-color: #D49A1A; color: var(--color-ambar-texto); }
+.aviso-error { background-color: var(--color-lavado-error); border-left-color: var(--color-error); color: var(--color-tinta); }
+.aviso a, .aviso button.enlace { display: inline-flex; align-items: center; min-height: 32px; padding: 0 6px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Selector «Sugerencias / Armar paso a paso». */
+.pestanas-modo { display: inline-flex; gap: 2px; border-radius: 999px; background-color: var(--color-lateral); padding: 3px; align-self: center; }
+.pestana-modo { min-height: 34px; border-radius: 999px; padding: 0 16px; font-size: 13.5px; font-weight: 500; color: var(--color-ceniza); transition: background-color 0.15s, color 0.15s; }
+.pestana-modo:hover { color: var(--color-tinta); }
+.pestana-modo[aria-selected="true"] { background-color: var(--color-superficie); color: var(--color-tinta); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }
+
+/* Tarjetas de sugerencia: cuadrícula simétrica 2 × 2. */
+.sugerencia { display: flex; align-items: flex-start; gap: 12px; min-height: 84px; border: 1px solid var(--color-linea); border-radius: 14px; background-color: var(--color-superficie); padding: 14px 16px; text-align: left; font-size: 13.5px; line-height: 1.45; transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s; }
+.sugerencia:hover { border-color: var(--color-verde-salvia); transform: translateY(-1px); box-shadow: 0 3px 10px rgba(19, 58, 41, 0.08); }
+.sugerencia:active { transform: none; box-shadow: none; }
+.sugerencia-icono { display: inline-flex; flex: none; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 9px; background-color: var(--color-menta); color: var(--color-verde-bosque); }
+.sugerencia strong { display: block; font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.sugerencia .detalle { color: var(--color-ceniza); }
+
+/* Fila del historial: icono de conversación en lugar del punto. */
+.icono-conversacion { flex: none; opacity: 0.7; }
+.item-lateral[aria-current="page"] .icono-conversacion { opacity: 1; color: var(--color-lateral-activo); }
+
+/* Barra lateral de administración: grupos de navegación. */
+.grupo-lateral { display: flex; flex-direction: column; gap: 2px; }
+.grupo-lateral + .grupo-lateral { margin-top: 10px; }
+@media (min-width: 64rem) {
+  #barra-lateral[data-colapsada="true"] .grupo-lateral + .grupo-lateral { border-top: 1px solid rgba(244, 241, 232, 0.14); padding-top: 8px; }
+}
+
+/* Tablas administrativas. */
+.tabla thead th { background-color: var(--color-lateral); color: var(--color-ceniza); font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; }
+.tabla tbody tr { transition: background-color 0.12s; }
+.tabla tbody tr:hover { background-color: var(--color-velo); }
+
+/* Indicadores del panel. */
+.indicador { border: 1px solid var(--color-linea); border-radius: 12px; background-color: var(--color-superficie); padding: 14px 16px; }
+.indicador dt { font-size: 12.5px; color: var(--color-ceniza); }
+.indicador dd { margin-top: 2px; font-size: 1.625rem; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
+.indicador-principal { border-color: var(--color-verde-salvia); }
+.indicador-atencion { border-left: 3px solid #D49A1A; }
+
+/* Esqueleto de carga. */
+.esqueleto { display: block; border-radius: 6px; background-color: var(--color-linea); animation: latido 1.4s ease-in-out infinite; }
+
+/* Tablas de administración: cabeceras ordenables y paginación. */
+button.orden-columna { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-align: inherit; }
+.orden-columna { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; color: inherit; text-decoration: none; border-radius: 6px; }
+.orden-columna:hover { color: var(--color-tinta); text-decoration: underline; text-underline-offset: 3px; }
+.orden-flecha { display: inline-block; width: 0.8em; font-size: 0.75em; line-height: 1; opacity: 0.45; }
+.orden-flecha::after { content: "↕"; }
+[aria-sort="ascending"] .orden-flecha, [aria-sort="descending"] .orden-flecha { opacity: 1; }
+[aria-sort="ascending"] .orden-flecha::after { content: "▲"; }
+[aria-sort="descending"] .orden-flecha::after { content: "▼"; }
+[aria-sort="ascending"] .orden-columna, [aria-sort="descending"] .orden-columna { color: var(--color-tinta); }
+.paginacion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 12px; }
+.paginacion-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.paginacion-enlace { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 0 10px; border: 1px solid var(--color-linea); border-radius: 8px; background-color: var(--color-superficie); color: var(--color-tinta); font-size: 13.5px; text-decoration: none; }
+a.paginacion-enlace:hover { background-color: var(--color-velo); }
+.paginacion-enlace[aria-current="true"] { background-color: var(--color-verde-bosque); border-color: var(--color-verde-bosque); color: #FFFFFF; }
+.paginacion-enlace.desactivado { color: var(--color-ceniza); opacity: 0.6; }
+html[data-tema="oscuro"]:not([data-sin-tema]) .paginacion-enlace[aria-current="true"] { color: #0F3220; }

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Algo salió mal')}"></head>
+<body class="bg-lienzo font-texto text-tinta">
+<header th:replace="~{fragmentos :: barra-superior}"></header>
+<main id="contenido" class="mx-auto max-w-pagina-estrecha px-4 py-20 text-center">
+  <h1 class="text-2xl font-semibold leading-8">Algo salió mal</h1>
+  <p class="mt-1.5 text-ceniza">No pudimos completar la solicitud. Intenta de nuevo en unos minutos.</p>
+  <a th:href="@{/}" class="btn-primario mt-6">Volver al inicio</a>
+</main>
+</body>
+</html>

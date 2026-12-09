@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "Tiza IA - Hito F1 (integración con la IA)",
+    "description": "1) Valida el POST directo a Gemini (RF-02). 2) Valida el endpoint de consulta de la aplicación. La clave NO está en este archivo: defínela como variable de entorno de Postman («clave_gemini», tipo secreto) y no la compartas ni la subas al repositorio.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "url_gemini", "value": "https://generativelanguage.googleapis.com/v1beta" },
+    { "key": "modelo", "value": "", "description": "Nombre exacto del modelo, tomado de la documentación o de GET {{url_gemini}}/models" },
+    { "key": "clave_gemini", "value": "", "type": "secret", "description": "Clave de Google AI Studio. Solo en tu entorno local." },
+    { "key": "url_app", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "1. Gemini - listar modelos (para elegir el modelo)",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "x-goog-api-key", "value": "{{clave_gemini}}" } ],
+        "url": { "raw": "{{url_gemini}}/models", "host": ["{{url_gemini}}"], "path": ["models"] }
+      },
+      "event": [ {
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+          "pm.test('Incluye una lista de modelos', () => pm.expect(pm.response.json().models).to.be.an('array').that.is.not.empty);"
+        ] }
+      } ]
+    },
+    {
+      "name": "2. Gemini - generateContent (POST directo)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "x-goog-api-key", "value": "{{clave_gemini}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"system_instruction\": { \"parts\": [ { \"text\": \"Eres Tiza IA. Responde en español, en texto plano y sin Markdown. Ofreces orientación general, no asesoría jurídica.\" } ] },\n  \"contents\": [ { \"role\": \"user\", \"parts\": [ { \"text\": \"¿Qué debe revisar una institución antes de aplicar una sanción disciplinaria?\" } ] } ]\n}"
+        },
+        "url": { "raw": "{{url_gemini}}/models/{{modelo}}:generateContent", "host": ["{{url_gemini}}"], "path": ["models", "{{modelo}}:generateContent"] }
+      },
+      "event": [ {
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+          "pm.test('Devuelve texto del asistente', () => {",
+          "  const t = pm.response.json().candidates[0].content.parts.map(p => p.text).join('');",
+          "  pm.expect(t).to.be.a('string').that.is.not.empty;",
+          "});"
+        ] }
+      } ]
+    },
+    {
+      "name": "3. Aplicación - crear conversación con una consulta (POST)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{ \"texto\": \"¿Qué debe revisar una institución antes de aplicar una sanción disciplinaria?\" }" },
+        "url": { "raw": "{{url_app}}/api/conversaciones", "host": ["{{url_app}}"], "path": ["api", "conversaciones"] }
+      },
+      "event": [ {
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+          "pm.test('Trae la respuesta del asistente', () => {",
+          "  const r = pm.response.json();",
+          "  pm.expect(r.respuesta.autor).to.eql('ASISTENTE');",
+          "  pm.expect(r.respuesta.contenido).to.be.a('string').that.is.not.empty;",
+          "});",
+          "pm.test('La respuesta no contiene la clave', () => pm.expect(pm.response.text()).to.not.include(pm.variables.get('clave_gemini') || '\\u0000'));"
+        ] }
+      } ]
+    },
+    {
+      "name": "4. Aplicación - consulta vacía (debe rechazarse)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{ \"texto\": \"   \" }" },
+        "url": { "raw": "{{url_app}}/api/conversaciones", "host": ["{{url_app}}"], "path": ["api", "conversaciones"] }
+      },
+      "event": [ {
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Responde 400 con el formato de error único', () => {",
+          "  pm.response.to.have.status(400);",
+          "  pm.expect(pm.response.json().error.codigo).to.eql('TEXTO_VACIO');",
+          "});"
+        ] }
+      } ]
+    }
+  ]
+}

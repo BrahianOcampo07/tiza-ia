@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Auditoría')}"></head>
+<body class="bg-lienzo font-texto text-tinta">
+<a href="#contenido" class="salto">Saltar al contenido</a>
+<div class="flex h-dvh flex-col overflow-hidden lg:flex-row">
+  <header th:replace="~{fragmentos :: tira-movil('Administración', null, false)}"></header>
+  <aside th:replace="~{admin/fragmentos-admin :: barra(${seccion})}"></aside>
+  <main id="contenido" class="min-w-0 flex-1 overflow-y-auto">
+    <div class="mx-auto max-w-pagina px-4 py-6 sm:px-6">
+      <h1 class="text-2xl font-semibold leading-8">Auditoría</h1>
+      <p class="mt-1.5 text-ceniza">
+        Registro de las acciones realizadas por administradores y de los intentos de acceso sin permiso. Es de solo lectura
+        y no incluye el contenido de las consultas.
+      </p>
+
+      <form method="get" th:action="@{/admin/auditoria}" role="search" aria-label="Buscar y filtrar la auditoría"
+            class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_13rem_9rem_9rem_9rem_auto] lg:items-end">
+        <div>
+          <label for="filtro-q" class="mb-1.5 block text-sm font-medium">Persona o detalle</label>
+          <input id="filtro-q" name="q" type="search" maxlength="100" class="campo" th:value="${q}" placeholder="Buscar…" autocomplete="off">
+        </div>
+        <div>
+          <label for="filtro-accion" class="mb-1.5 block text-sm font-medium">Acción</label>
+          <select id="filtro-accion" name="accion" class="campo">
+            <option value="">Todas</option>
+            <option th:each="a : ${acciones}" th:value="${a.name()}" th:text="${a.etiqueta()}" th:selected="${accion == a.name()}">Acción</option>
+          </select>
+        </div>
+        <div>
+          <label for="filtro-resultado" class="mb-1.5 block text-sm font-medium">Resultado</label>
+          <select id="filtro-resultado" name="resultado" class="campo">
+            <option value="">Todos</option>
+            <option value="EXITO" th:selected="${resultado == 'EXITO'}">Éxito</option>
+            <option value="DENEGADO" th:selected="${resultado == 'DENEGADO'}">Denegado</option>
+          </select>
+        </div>
+        <div>
+          <label for="filtro-desde" class="mb-1.5 block text-sm font-medium">Desde</label>
+          <input id="filtro-desde" name="desde" type="date" class="campo" th:value="${desde}">
+        </div>
+        <div>
+          <label for="filtro-hasta" class="mb-1.5 block text-sm font-medium">Hasta</label>
+          <input id="filtro-hasta" name="hasta" type="date" class="campo" th:value="${hasta}">
+        </div>
+        <input type="hidden" name="orden" th:value="${pag.orden}">
+        <input type="hidden" name="dir" th:value="${pag.direccion}">
+        <input type="hidden" name="tamano" th:value="${pag.tamano}">
+        <div class="flex gap-2">
+          <button type="submit" class="btn-primario">Filtrar</button>
+          <a th:href="@{/admin/auditoria}" class="btn-fantasma">Limpiar</a>
+        </div>
+      </form>
+
+      <div class="tarjeta relative mt-4 overflow-x-auto p-0" tabindex="0" role="region" aria-label="Tabla de auditoría">
+        <table class="tabla w-full text-left text-sm" id="tabla-auditoria">
+          <caption class="sr-only">Registro de auditoría</caption>
+          <thead>
+            <tr class="border-b border-linea">
+              <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'momento', 'Fecha y hora')}"></th>
+              <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'actor', 'Realizado por')}"></th>
+              <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'accion', 'Acción')}"></th>
+              <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'objetivo', 'Sobre')}"></th>
+              <th scope="col" class="px-4 py-2.5 font-semibold">Detalle</th>
+              <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'resultado', 'Resultado')}"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:if="${#lists.isEmpty(pag.elementos)}">
+              <td colspan="6" class="px-4 py-8 text-center text-ceniza">No hay registros que coincidan con los filtros.</td>
+            </tr>
+            <tr th:each="e : ${pag.elementos}" class="border-b border-linea last:border-0" th:attr="data-accion=${e.accion}">
+              <td class="whitespace-nowrap px-4 py-2.5"><time th:datetime="${@etiquetas.iso(e.momento)}" th:text="${@etiquetas.fechaHora(e.momento)}">fecha</time></td>
+              <td class="px-4 py-2.5 wrap-anywhere" th:text="${e.actor} ?: '—'">correo</td>
+              <td class="px-4 py-2.5" th:text="${e.etiquetaAccion}">Acción</td>
+              <td class="px-4 py-2.5 wrap-anywhere" th:text="${e.objetivo} ?: '—'">objetivo</td>
+              <td class="px-4 py-2.5 wrap-anywhere" th:text="${e.detalle} ?: '—'">detalle</td>
+              <td class="px-4 py-2.5"><span class="etiqueta" th:classappend="${@etiquetas.clase(e.resultado)}" th:text="${e.resultado == 'EXITO'} ? 'Éxito' : 'Denegado'">Éxito</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div th:replace="~{admin/fragmentos-admin :: paginacion(${tabla}, 'auditoría')}"></div>
+    </div>
+  </main>
+</div>
+<script type="module" th:src="@{/js/menu.js}"></script>
+</body>
+</html>

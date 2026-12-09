@@ -1,0 +1,19 @@
+# Se versiona solo lo que se entrega; todo lo demás de la carpeta de trabajo queda fuera.
+/*
+!/.gitignore
+!/README.md
+!/.github/
+!/documentos/
+!/tiza-ia/
+
+# Archivos locales dentro de las carpetas versionadas
+.idea/
+out/
+target/
+datos/
+*.iml
+*.class
+*.log
+*.ps1
+.env
+.env.*

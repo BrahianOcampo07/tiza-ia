@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Usuarios')}"></head>
+<body class="bg-lienzo font-texto text-tinta">
+<a href="#contenido" class="salto">Saltar al contenido</a>
+<div class="flex h-dvh flex-col overflow-hidden lg:flex-row">
+  <header th:replace="~{fragmentos :: tira-movil('Administración', null, false)}"></header>
+  <aside th:replace="~{admin/fragmentos-admin :: barra(${seccion})}"></aside>
+  <main id="contenido" class="min-w-0 flex-1 overflow-y-auto">
+    <div class="mx-auto max-w-pagina px-4 py-6 sm:px-6">
+      <h1 class="text-2xl font-semibold leading-8">Usuarios</h1>
+      <p class="mt-1.5 text-ceniza">
+        Personas registradas en Tiza IA. Por privacidad, esta pantalla no muestra el contenido de las consultas.
+      </p>
+
+      <p id="estado-accion" role="status" class="mt-3 min-h-5 text-sm"></p>
+
+      <form method="get" th:action="@{/admin/usuarios}" role="search" aria-label="Buscar y filtrar usuarios"
+            class="mt-6 grid gap-3 sm:grid-cols-[1fr_11rem_11rem_auto] sm:items-end">
+        <div>
+          <label for="filtro-q" class="mb-1.5 block text-sm font-medium">Nombre o correo</label>
+          <input id="filtro-q" name="q" type="search" maxlength="100" class="campo" th:value="${q}" placeholder="Buscar…" autocomplete="off">
+        </div>
+        <div>
+          <label for="filtro-estado" class="mb-1.5 block text-sm font-medium">Estado</label>
+          <select id="filtro-estado" name="estado" class="campo">
+            <option value="">Todos</option>
+            <option value="ACTIVA" th:selected="${estado == 'ACTIVA'}">Activa</option>
+            <option value="SUSPENDIDA" th:selected="${estado == 'SUSPENDIDA'}">Suspendida</option>
+          </select>
+        </div>
+        <div>
+          <label for="filtro-plan" class="mb-1.5 block text-sm font-medium">Plan</label>
+          <select id="filtro-plan" name="planId" class="campo">
+            <option value="">Todos</option>
+            <option th:each="p : ${planes}" th:value="${p.id}" th:text="${p.nombre}" th:selected="${planId != null and planId == p.id}">Plan</option>
+          </select>
+        </div>
+        <input type="hidden" name="orden" th:value="${pag.orden}">
+        <input type="hidden" name="dir" th:value="${pag.direccion}">
+        <input type="hidden" name="tamano" th:value="${pag.tamano}">
+        <div class="flex gap-2">
+          <button type="submit" class="btn-primario">Filtrar</button>
+          <a th:href="@{/admin/usuarios}" class="btn-fantasma">Limpiar</a>
+        </div>
+      </form>
+
+      <p class="mt-4 text-sm text-ceniza" role="status" th:text="${pag.total} + (${pag.total == 1} ? ' usuario' : ' usuarios')">0 usuarios</p>
+
+      <div class="tarjeta relative mt-2 overflow-x-auto p-0" tabindex="0" role="region" aria-label="Tabla de usuarios registrados">
+        <table class="tabla w-full text-left text-sm" id="tabla-usuarios">
+          <caption class="sr-only">Usuarios registrados</caption>
+          <thead>
+            <tr class="border-b border-linea">
+              <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'nombre', 'Nombre')}"></th>
+              <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'correo', 'Correo')}"></th>
+              <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'rol', 'Rol')}"></th>
+              <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'estado', 'Estado')}"></th>
+              <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'plan', 'Plan')}"></th>
+              <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'creado', 'Registro')}"></th>
+              <th scope="col" class="px-4 py-2.5 font-semibold"><span class="sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:if="${#lists.isEmpty(pag.elementos)}">
+              <td colspan="7" class="px-4 py-8 text-center text-ceniza">Ningún usuario coincide con la búsqueda.</td>
+            </tr>
+            <tr th:each="p : ${pag.elementos}" class="border-b border-linea last:border-0">
+              <td class="px-4 py-2.5 wrap-anywhere" th:text="${p.nombre}">Nombre</td>
+              <td class="px-4 py-2.5 wrap-anywhere" th:text="${p.correo} ?: '—'">correo</td>
+              <td class="px-4 py-2.5"><span class="etiqueta" th:text="${@etiquetas.rol(p.rol)}">Usuario</span></td>
+              <td class="px-4 py-2.5"><span class="etiqueta" th:classappend="${@etiquetas.clase(p.estado)}" th:text="${@etiquetas.estado(p.estado)}">Activa</span></td>
+              <td class="px-4 py-2.5">
+                <span th:text="${p.plan} ?: 'Sin plan'">Plan</span>
+                <span th:if="${p.estadoSuscripcion == 'VENCIDA'}" class="etiqueta ml-1" th:classappend="${@etiquetas.clase(p.estadoSuscripcion)}">Vencida</span>
+              </td>
+              <td class="px-4 py-2.5"><time th:datetime="${@etiquetas.iso(p.creado)}" th:text="${@etiquetas.fecha(p.creado)}">fecha</time></td>
+              <td class="px-4 py-2.5 text-right">
+                <a th:href="@{/admin/usuarios/{id}(id=${p.id})}" class="btn-fantasma min-h-9 py-1" th:attr="aria-label='Gestionar a ' + ${p.nombre}">Gestionar</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div th:replace="~{admin/fragmentos-admin :: paginacion(${tabla}, 'usuarios')}"></div>
+    </div>
+  </main>
+</div>
+<script type="module" th:src="@{/js/menu.js}"></script>
+<script type="module" th:src="@{/js/avisos-pagina.js}"></script>
+</body>
+</html>

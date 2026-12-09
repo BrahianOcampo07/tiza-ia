@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Detalle de usuario')}"></head>
+<body class="bg-lienzo font-texto text-tinta">
+<a href="#contenido" class="salto">Saltar al contenido</a>
+<div class="flex h-dvh flex-col overflow-hidden lg:flex-row">
+  <header th:replace="~{fragmentos :: tira-movil('Administración', null, false)}"></header>
+  <aside th:replace="~{admin/fragmentos-admin :: barra(${seccion})}"></aside>
+  <main id="contenido" class="min-w-0 flex-1 overflow-y-auto">
+    <div class="mx-auto max-w-pagina-media px-4 py-6 sm:px-6" th:with="u=${detalle.usuario}, esAdminObjetivo=${detalle.usuario.rol.name() == 'ADMIN'}">
+      <a th:href="@{/admin/usuarios}" class="inline-flex min-h-10 items-center text-sm text-ceniza underline">← Volver a usuarios</a>
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <h1 class="text-2xl font-semibold leading-8 wrap-anywhere" th:text="${u.nombre}">Nombre</h1>
+        <span class="etiqueta" th:classappend="${@etiquetas.clase(u.estado)}" th:text="${@etiquetas.estado(u.estado)}" id="estado-cuenta">Activa</span>
+        <span class="etiqueta" th:text="${@etiquetas.rol(u.rol)}">Usuario</span>
+      </div>
+      <p class="mt-1.5 text-ceniza">
+        Gestión de la cuenta. Por privacidad, no se muestra el contenido de las conversaciones del usuario.
+      </p>
+      <p id="estado-accion" role="status" class="mt-3 min-h-5 text-sm"></p>
+
+      <section class="tarjeta mt-4" aria-labelledby="titulo-datos">
+        <h2 id="titulo-datos" class="text-base font-semibold">Datos de la cuenta</h2>
+        <form id="formulario-edicion" class="mt-3 space-y-4" novalidate th:attr="data-id=${u.id}">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="nombre" class="mb-1.5 block text-sm font-medium">Nombre</label>
+              <input id="nombre" name="nombre" type="text" maxlength="100" class="campo" th:value="${u.nombre}" required minlength="2" aria-describedby="error-nombre">
+              <p id="error-nombre" class="mt-1.5 text-sm text-error" role="alert"></p>
+            </div>
+            <div>
+              <label for="institucion" class="mb-1.5 block text-sm font-medium">Institución educativa</label>
+              <input id="institucion" name="institucion" type="text" maxlength="150" class="campo" th:value="${u.institucion}" required minlength="3" aria-describedby="error-institucion">
+              <p id="error-institucion" class="mt-1.5 text-sm text-error" role="alert"></p>
+            </div>
+          </div>
+          <dl class="grid gap-1.5 border-t border-linea pt-4 text-sm sm:grid-cols-[8rem_1fr]">
+            <dt class="text-ceniza">Correo</dt>
+            <dd class="wrap-anywhere" th:text="${u.correo} ?: 'No disponible'">correo</dd>
+            <dt class="text-ceniza">Registro</dt>
+            <dd th:text="${@etiquetas.fecha(u.creado)}">fecha</dd>
+          </dl>
+          <button type="submit" class="btn-primario" id="boton-guardar-usuario">Guardar cambios</button>
+        </form>
+      </section>
+
+      <section class="tarjeta mt-4" aria-labelledby="titulo-suscripcion">
+        <h2 id="titulo-suscripcion" class="text-base font-semibold">Suscripción</h2>
+        <dl class="mt-3 grid gap-1.5 text-sm sm:grid-cols-[10rem_1fr]">
+          <dt class="text-ceniza">Plan actual</dt>
+          <dd>
+            <span th:text="${u.plan} ?: 'Sin plan activo'">Plan</span>
+            <span th:if="${u.estadoSuscripcion != null}" class="etiqueta ml-1" th:classappend="${@etiquetas.clase(u.estadoSuscripcion)}" th:text="${@etiquetas.estado(u.estadoSuscripcion)}">Activa</span>
+          </dd>
+          <dt class="text-ceniza">Inicio</dt>
+          <dd th:text="${@etiquetas.fecha(detalle.inicioSuscripcion)}">—</dd>
+          <dt class="text-ceniza">Vencimiento</dt>
+          <dd th:text="${detalle.vencimientoSuscripcion != null} ? ${@etiquetas.fecha(detalle.vencimientoSuscripcion)} : 'Sin vencimiento'">—</dd>
+          <dt class="text-ceniza">Consultas del ciclo</dt>
+          <dd th:text="${detalle.limiteDeConsultas != null} ? ${detalle.consultasEnElCiclo} + ' de ' + ${detalle.limiteDeConsultas} : '—'">0 de 0</dd>
+        </dl>
+        <form id="formulario-asignar" class="mt-4 flex flex-wrap items-end gap-3 border-t border-linea pt-4" th:attr="data-usuario=${u.id}" novalidate>
+          <div class="min-w-48 flex-1">
+            <label for="plan-asignar" class="mb-1.5 block text-sm font-medium">Asignar o cambiar plan</label>
+            <select id="plan-asignar" name="planId" class="campo">
+              <option th:each="p : ${planesActivos}" th:value="${p.id}" th:text="${p.nombre} + ' · ' + ${@etiquetas.precio(p.precio, p.moneda)} + ' ' + ${@etiquetas.periodo(p.precio, p.moneda, p.periodicidad)}"
+                      th:selected="${u.plan == p.nombre}">Plan</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primario">Asignar plan</button>
+        </form>
+        <p class="mt-2 text-sm text-ceniza">La asignación reemplaza la suscripción actual y es inmediata. No hay cobros reales.</p>
+      </section>
+
+      <section class="tarjeta mt-4" aria-labelledby="titulo-acciones">
+        <h2 id="titulo-acciones" class="text-base font-semibold">Acceso a la cuenta</h2>
+        <p th:if="${esAdminObjetivo}" class="mt-2 text-sm text-ceniza">
+          Las cuentas de administrador no se pueden suspender ni eliminar desde la plataforma: así no se deja el servicio sin administración.
+        </p>
+        <div th:unless="${esAdminObjetivo}" class="mt-3 flex flex-wrap gap-3">
+          <button type="button" th:if="${u.estado.name() == 'ACTIVA'}" class="btn-fantasma" data-accion="suspender"
+                  th:attr="data-id=${u.id}, data-nombre=${u.nombre}">Suspender cuenta</button>
+          <button type="button" th:if="${u.estado.name() == 'SUSPENDIDA'}" class="btn-primario" data-accion="reactivar"
+                  th:attr="data-id=${u.id}, data-nombre=${u.nombre}">Reactivar cuenta</button>
+          <button type="button" class="btn-fantasma border-error text-error" data-accion="eliminar"
+                  th:attr="data-id=${u.id}, data-nombre=${u.nombre}">Eliminar cuenta</button>
+        </div>
+        <p th:unless="${esAdminObjetivo}" class="mt-2 text-sm text-ceniza">
+          Suspender impide usar el servicio de inmediato. Eliminar borra la cuenta, sus conversaciones y su historial de suscripciones, y no se puede deshacer.
+        </p>
+      </section>
+    </div>
+  </main>
+</div>
+<dialog th:replace="~{fragmentos :: confirmacion}"></dialog>
+<script type="module" th:src="@{/js/menu.js}"></script>
+<script type="module" th:src="@{/js/admin.js}"></script>
+</body>
+</html>

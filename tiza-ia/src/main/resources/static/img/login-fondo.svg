@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="pizarra" cx="38%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#1D5E40"/>
+      <stop offset="0.6" stop-color="#14472F"/>
+      <stop offset="1" stop-color="#0C3022"/>
+    </radialGradient>
+    <linearGradient id="panelDerecho" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7FAF7"/>
+      <stop offset="0.55" stop-color="#EEF4EF"/>
+      <stop offset="1" stop-color="#DDE9E0"/>
+    </linearGradient>
+    <linearGradient id="arco" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ADB93"/>
+      <stop offset="0.5" stop-color="#4FB466"/>
+      <stop offset="1" stop-color="#2E8A4B"/>
+    </linearGradient>
+    <linearGradient id="repisa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9A6A3F"/>
+      <stop offset="0.12" stop-color="#7A5230"/>
+      <stop offset="1" stop-color="#4A2E19"/>
+    </linearGradient>
+    <linearGradient id="tizaVerde" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8BDD8F"/>
+      <stop offset="1" stop-color="#4FAE55"/>
+    </linearGradient>
+    <filter id="grano" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.10 0"/>
+    </filter>
+    <filter id="borroso"><feGaussianBlur stdDeviation="40"/></filter>
+    <filter id="tiza" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="r"/>
+      <feDisplacementMap in="SourceGraphic" in2="r" scale="3"/>
+    </filter>
+  </defs>
+
+  <!-- Pizarrón -->
+  <rect width="1672" height="941" fill="url(#pizarra)"/>
+  <rect width="1672" height="941" filter="url(#grano)"/>
+  <ellipse cx="420" cy="300" rx="380" ry="150" fill="#fff" opacity="0.05" filter="url(#borroso)"/>
+  <ellipse cx="760" cy="560" rx="300" ry="170" fill="#fff" opacity="0.045" filter="url(#borroso)"/>
+
+  <!-- Dibujos con tiza: escuela con bandera y libro abierto -->
+  <g fill="none" stroke="#EDEFE6" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#tiza)">
+    <g transform="translate(625 292)">
+      <path d="M150 -4V72"/>
+      <path d="M150 0c20 -10 40 8 62 -2l4 30c-22 10 -42 -8 -66 4"/>
+      <path d="M12 132 150 72 288 132"/>
+      <path d="M40 126v92M260 126v92"/>
+      <path d="M20 218h280"/>
+      <circle cx="150" cy="112" r="16"/>
+      <path d="M150 98v28M136 112h28"/>
+      <rect x="52" y="152" width="58" height="58"/>
+      <path d="M81 152v58M52 181h58"/>
+      <rect x="196" y="152" width="58" height="58"/>
+      <path d="M225 152v58M196 181h58"/>
+      <rect x="124" y="160" width="56" height="58"/>
+      <path d="M152 160v58M124 189h56"/>
+      <path d="M-40 242c110 -26 270 -26 410 4"/>
+      <path d="M-10 258h60M250 262h90M80 270h120"/>
+    </g>
+    <g transform="translate(592 622)">
+      <path d="M2 56c62 -40 132 -40 196 -6l-10 104c-60 -30 -122 -26 -186 8z"/>
+      <path d="M198 50c64 -42 142 -44 206 -14l-10 104c-62 -28 -132 -26 -196 14"/>
+      <path d="M-4 66l-12 106c64 -34 128 -34 192 -2l14 -10"/>
+      <path d="M28 78c40 -16 84 -16 124 2M26 100c40 -16 84 -16 124 2M26 122c40 -16 84 -16 124 2"/>
+      <path d="M230 62c44 -20 88 -24 132 -10M228 84c44 -20 88 -24 132 -10M226 106c44 -20 88 -24 132 -10"/>
+      <path d="M180 156c10 14 30 20 58 6l90 -22"/>
+    </g>
+  </g>
+
+  <!-- Repisa con borrador y tizas -->
+  <rect x="0" y="858" width="1672" height="83" fill="url(#repisa)"/>
+  <rect x="0" y="858" width="1672" height="5" fill="#C8956A" opacity="0.7"/>
+  <rect x="38" y="832" width="178" height="60" rx="8" fill="#3B3B3B"/>
+  <rect x="38" y="832" width="178" height="22" rx="8" fill="#242424"/>
+  <rect x="38" y="860" width="178" height="30" fill="#2C2C2C"/>
+  <rect x="478" y="866" width="102" height="26" rx="12" fill="#F2F1EA"/>
+  <rect x="604" y="866" width="102" height="26" rx="12" fill="url(#tizaVerde)"/>
+
+  <!-- Panel derecho con borde curvo y arco verde -->
+  <path d="M1030 0C888 196 922 520 880 941H1672V0Z" fill="url(#panelDerecho)"/>
+  <path d="M1042 0C898 200 934 524 892 941" fill="none" stroke="url(#arco)" stroke-width="12" stroke-linecap="round" opacity="0.95" transform="translate(-14 0)"/>
+  <path d="M1030 0C888 196 922 520 880 941" fill="none" stroke="#FFFFFF" stroke-width="5" opacity="0.9"/>
+
+  <!-- Hoja decorativa inferior derecha -->
+  <g fill="#1F5F3A">
+    <path d="M1672 790c-50 14 -92 50 -116 100 40 -6 84 -34 116 -76z" opacity="0.95"/>
+    <path d="M1672 850c-36 -2 -74 14 -96 46 30 4 66 -6 96 -30z" fill="#2B7A4B" opacity="0.9"/>
+    <path d="M1672 900c-20 4 -40 18 -50 41h50z" fill="#174D2F"/>
+  </g>
+</svg>

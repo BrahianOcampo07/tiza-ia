@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Política de privacidad')}"></head>
+<body class="bg-lienzo font-texto text-tinta">
+<a href="#contenido" class="salto">Saltar al contenido</a>
+<header th:replace="~{fragmentos :: barra-superior}"></header>
+<main id="contenido" class="mx-auto max-w-[760px] px-5 py-12 sm:px-6">
+  <h1 class="font-titulos text-[32px] font-bold leading-tight text-verde-bosque max-sm:text-[26px]">Política de privacidad y tratamiento de datos</h1>
+  <p class="mt-2 text-sm text-ceniza">Última actualización: 25 de noviembre de 2026</p>
+  <p class="mt-6 text-base leading-relaxed text-[#3A3F37]">Esta política explica qué datos trata Tiza.ia, para qué, con quién se comparten y cuáles son tus derechos, de acuerdo con la Ley 1581 de 2012 y sus normas reglamentarias.</p>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">1. Responsable del tratamiento</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">El responsable es el equipo que desarrolla y opera Tiza.ia (proyecto de la asignatura Programación Web I). Las solicitudes sobre tus datos se tramitan con ese equipo.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">2. Qué datos tratamos</h2>
+    <ul class="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#3A3F37]">
+      <li><strong>Datos de cuenta:</strong> nombre, correo electrónico, institución educativa y rol dentro de la plataforma.</li>
+      <li><strong>Contenido de tus consultas:</strong> los mensajes que escribes y las respuestas que recibes, con su fecha y hora.</li>
+      <li><strong>Datos de sesión:</strong> una cookie técnica que mantiene tu sesión iniciada.</li>
+    </ul>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]"><strong>No tratamos:</strong> contraseñas (las gestiona el servicio de inicio de sesión), datos de tarjetas o cuentas bancarias, ni documentos de estudiantes. Te pedimos que no escribas datos que identifiquen a estudiantes o a menores.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">3. Para qué los usamos</h2>
+    <ul class="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#3A3F37]">
+      <li>Crear tu cuenta y permitirte iniciar sesión.</li>
+      <li>Generar respuestas a tus consultas y mantener el historial y el contexto de cada conversación.</li>
+      <li>Proteger la plataforma y prevenir usos indebidos.</li>
+    </ul>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">No vendemos tus datos ni los usamos para publicidad.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">4. Con quién se comparten</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Para prestar el servicio intervienen proveedores externos:</p>
+    <ul class="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#3A3F37]">
+      <li><strong>Servicio de autenticación (Auth0):</strong> recibe tus credenciales y gestiona el inicio de sesión; nos entrega tu nombre y correo.</li>
+      <li><strong>Proveedor de inteligencia artificial (Google, modelo Gemini):</strong> recibe el texto de tu consulta y el contexto de esa conversación para generar la respuesta. No le enviamos tu nombre ni tu correo.</li>
+    </ul>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Estos proveedores tratan los datos conforme a sus propias políticas. Por eso es importante que no incluyas datos personales de estudiantes en tus consultas.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">5. Cómo los protegemos</h2>
+    <ul class="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#3A3F37]">
+      <li>El contenido de las conversaciones se guarda <strong>cifrado</strong> en la base de datos.</li>
+      <li>Cada consulta es visible solo para su autor: ni siquiera las personas administradoras pueden leer su contenido. La administración solo ve la lista de usuarios registrados.</li>
+      <li>La sesión usa una cookie protegida (no accesible desde scripts) y las acciones que modifican datos llevan protección contra solicitudes falsificadas.</li>
+      <li>Las entradas se validan en el servidor y las consultas a la base de datos están parametrizadas.</li>
+    </ul>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Ningún sistema es infalible: si detectamos un incidente que afecte tus datos, actuaremos para contenerlo e informarte según la ley.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">6. Cookies</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Usamos únicamente la cookie de sesión necesaria para que la plataforma funcione. No usamos cookies de publicidad ni de seguimiento de terceros.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">7. Cuánto tiempo conservamos los datos</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Conservamos tus datos mientras tu cuenta esté activa y sea necesario para prestarte el servicio. Puedes pedir su supresión (ver derechos).</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">8. Tus derechos</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Como titular de los datos puedes:</p>
+    <ul class="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[#3A3F37]">
+      <li>Conocer, actualizar y rectificar tus datos (tu nombre e institución los editas en <a href="/app/perfil">Perfil</a>).</li>
+      <li>Pedir prueba de la autorización que otorgaste y solicitar información sobre el uso de tus datos.</li>
+      <li>Revocar la autorización y pedir la supresión de tus datos cuando no se respeten tus derechos o ya no sean necesarios.</li>
+      <li>Presentar quejas ante la Superintendencia de Industria y Comercio por infracciones a la ley.</li>
+    </ul>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Para ejercer estos derechos, dirige tu solicitud al responsable del tratamiento indicado arriba.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">9. Menores de edad</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Tiza.ia está dirigida a personal directivo y docente, no a menores. No debes ingresar datos de niñas, niños y adolescentes; si lo haces, tendrán el tratamiento reforzado que exige la ley y te pedimos eliminarlos de tu consulta.</p>
+  </section>
+  <section class="mt-9">
+    <h2 class="text-lg font-semibold">10. Cambios en esta política</h2>
+    <p class="mt-2 text-[15px] leading-relaxed text-[#3A3F37]">Si cambiamos esta política publicaremos la nueva versión aquí, con su fecha de actualización.</p>
+  </section>
+</main>
+<footer class="border-t border-division">
+  <nav aria-label="Información legal" class="mx-auto flex max-w-[760px] flex-wrap gap-x-6 gap-y-1 px-5 py-6 text-sm sm:px-6">
+    <a th:href="@{/terminos}" class="inline-flex min-h-6 items-center">Términos de uso</a>
+    <a th:href="@{/privacidad}" class="inline-flex min-h-6 items-center">Política de privacidad</a>
+    <a th:href="@{/}" class="inline-flex min-h-6 items-center">Volver al inicio</a>
+  </nav>
+</footer>
+</body>
+</html>

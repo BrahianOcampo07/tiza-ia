@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Contenido de las pestañas «Cuenta» y «Suscripción» de la ventana «Plan y ajustes». Se devuelve como fragmento
+     (GET /app/ajustes/cuenta y /app/ajustes/suscripcion) y lo carga ajustes.js; no existen páginas aparte. -->
+
+<div th:fragment="cuenta" class="@container">
+      <p class="text-sm text-ceniza">
+        Completa tu nombre y tu institución educativa. Tu correo y tu contraseña los gestiona el servicio de
+        inicio de sesión.
+      </p>
+
+      <p th:if="${!usuario.perfilCompleto}" class="aviso aviso-info mt-4">
+        Falta el nombre de tu institución para completar tu registro.
+      </p>
+
+      <form id="formulario-perfil" class="mt-4 space-y-4" novalidate>
+        <div>
+          <label for="nombre" class="mb-1.5 block text-sm font-medium">Nombre</label>
+          <input id="nombre" name="nombre" type="text" maxlength="100" autocomplete="name" class="campo"
+                 th:value="${usuario.nombre}" required minlength="2" aria-describedby="error-nombre">
+          <p id="error-nombre" class="mt-1.5 text-sm text-error" role="alert"></p>
+        </div>
+        <div>
+          <label for="institucion" class="mb-1.5 block text-sm font-medium">Institución educativa</label>
+          <input id="institucion" name="institucion" type="text" maxlength="150" autocomplete="organization" class="campo"
+                 th:value="${usuario.institucion}" required minlength="3" aria-describedby="error-institucion">
+          <p id="error-institucion" class="mt-1.5 text-sm text-error" role="alert"></p>
+        </div>
+        <dl class="grid gap-1.5 border-t border-linea pt-4 text-sm sm:grid-cols-[8rem_1fr]">
+          <dt class="text-ceniza">Correo</dt>
+          <dd class="wrap-anywhere" th:text="${usuario.correo} ?: 'No disponible'">correo</dd>
+          <dt class="text-ceniza">Rol</dt>
+          <dd><span class="etiqueta" th:text="${usuario.rol}">USUARIO</span></dd>
+        </dl>
+        <div class="flex flex-wrap items-center gap-4">
+          <button type="submit" id="boton-guardar" class="btn-primario">Guardar</button>
+          <p id="estado-perfil" role="status" class="text-sm"></p>
+        </div>
+      </form>
+</div>
+
+<div th:fragment="suscripcion" class="@container">
+      <p class="text-sm text-ceniza">
+        Tu plan, tu cupo de consultas y los planes disponibles. Por ahora no hay cobros: la activación de un plan nuevo la realiza la administración.
+      </p>
+      <p id="estado-accion" role="status" class="mt-3 min-h-5 text-sm"></p>
+
+      <p th:if="${mi.aviso != null}" id="aviso-suscripcion" role="alert" class="aviso aviso-alerta mt-2" th:text="${mi.aviso}">Aviso</p>
+
+      <section class="tarjeta mt-4" aria-labelledby="titulo-plan-actual">
+        <h2 id="titulo-plan-actual" class="text-base font-semibold">Tu plan actual</h2>
+        <div th:if="${mi.plan == null}" class="mt-2 text-sm text-ceniza" id="sin-plan">No tienes un plan activo. Solicita uno de los planes disponibles.</div>
+        <div th:if="${mi.plan != null}" th:with="p=${mi.plan}">
+          <p class="mt-2 flex flex-wrap items-center gap-2">
+            <span class="text-2xl font-semibold" id="nombre-plan" th:text="${p.nombre}">Plan</span>
+            <span class="etiqueta" id="estado-suscripcion" th:classappend="${@etiquetas.clase(mi.estado)}" th:text="${@etiquetas.estado(mi.estado)}">Activa</span>
+          </p>
+          <p class="mt-1 text-sm text-ceniza" th:text="${p.descripcion}">Descripción</p>
+          <dl class="mt-4 grid gap-1.5 text-sm sm:grid-cols-[11rem_1fr]">
+            <dt class="text-ceniza">Precio</dt>
+            <dd th:text="${@etiquetas.precio(p.precio, p.moneda)} + ' ' + ${@etiquetas.periodo(p.precio, p.moneda, p.periodicidad)}">$0</dd>
+            <dt class="text-ceniza">Vencimiento</dt>
+            <dd th:text="${mi.vencimiento != null} ? ${@etiquetas.fecha(mi.vencimiento)} : 'Sin vencimiento'">—</dd>
+            <dt class="text-ceniza">Consultas utilizadas</dt>
+            <dd><span id="consultas-usadas" th:text="${mi.usadas}">0</span> de <span id="consultas-limite" th:text="${p.limiteConsultas}">0</span></dd>
+            <dt class="text-ceniza">Consultas disponibles</dt>
+            <dd id="consultas-disponibles" th:text="${mi.restantes}">0</dd>
+            <dt class="text-ceniza">El cupo se restablece</dt>
+            <dd th:text="${@etiquetas.fecha(mi.reinicioDelCupo)}">—</dd>
+          </dl>
+          <meter class="mt-3 h-2 w-full" min="0" th:max="${p.limiteConsultas}" th:value="${mi.usadas}" aria-label="Consultas utilizadas del cupo"></meter>
+          <h3 class="mt-4 text-sm font-semibold">Beneficios contratados</h3>
+          <ul class="mt-1 list-disc space-y-1 pl-5 text-sm">
+            <li th:each="b : ${p.beneficios}" th:text="${b}">Beneficio</li>
+          </ul>
+        </div>
+      </section>
+
+      <section th:if="${mi.tokens != null}" th:with="t=${mi.tokens}" class="tarjeta mt-4" aria-labelledby="titulo-tokens" id="consumo-tokens">
+        <h2 id="titulo-tokens" class="text-base font-semibold">Tu consumo de tokens</h2>
+        <p class="mt-1 text-sm text-ceniza">
+          Los tokens miden cuánto texto procesa la IA (tu consulta, el contexto y su respuesta). Es un cupo distinto del tamaño
+          de contexto que admite el modelo. Revisar tu historial nunca consume tokens.
+        </p>
+        <p th:if="${t.nivelAviso >= 100}" id="aviso-tokens-ciclo" role="alert" class="aviso aviso-error mt-3">
+          Agotaste tus tokens del ciclo. No puedes enviar consultas nuevas hasta el <span th:text="${@etiquetas.fecha(t.renovacion)}">—</span>,
+          pero tu historial sigue disponible.
+        </p>
+        <p th:if="${t.nivelAviso == 95}" id="aviso-tokens-ciclo" role="alert" class="aviso aviso-alerta mt-3">
+          Casi agotas tus tokens: ya usaste el 95 % o más del cupo de este ciclo.
+        </p>
+        <p th:if="${t.nivelAviso == 80}" id="aviso-tokens-ciclo" role="status" class="aviso aviso-alerta mt-3">
+          Ya usaste el 80 % o más de tus tokens de este ciclo.
+        </p>
+        <dl class="mt-4 grid gap-1.5 text-sm sm:grid-cols-[11rem_1fr]">
+          <dt class="text-ceniza">Tokens usados</dt>
+          <dd><span id="tokens-usados" th:text="${#numbers.formatInteger(t.consumido, 1, 'POINT')}">0</span> de <span id="tokens-limite" th:text="${#numbers.formatInteger(t.limite, 1, 'POINT')}">0</span>
+            (<span id="tokens-porcentaje" th:text="${t.porcentaje}">0</span> %)</dd>
+          <dt class="text-ceniza">Saldo disponible</dt>
+          <dd id="tokens-disponibles" th:text="${#numbers.formatInteger(t.disponible, 1, 'POINT')}">0</dd>
+          <dt class="text-ceniza">De entrada y de salida</dt>
+          <dd><span th:text="${#numbers.formatInteger(t.entrada, 1, 'POINT')}">0</span> enviados · <span th:text="${#numbers.formatInteger(t.salida, 1, 'POINT')}">0</span> generados</dd>
+          <dt th:if="${t.extra > 0}" class="text-ceniza">Tokens adicionales</dt>
+          <dd th:if="${t.extra > 0}" th:text="'+' + ${#numbers.formatInteger(t.extra, 1, 'POINT')} + ' concedidos por la administración'">0</dd>
+          <dt class="text-ceniza">Se renueva el</dt>
+          <dd id="tokens-renovacion" th:text="${@etiquetas.fecha(t.renovacion)}">—</dd>
+        </dl>
+        <meter class="mt-3 h-2 w-full" min="0" th:max="${t.limite}" th:value="${t.consumido}" aria-label="Tokens utilizados del cupo"></meter>
+      </section>
+
+      <section th:if="${mi.planSolicitado != null}" class="tarjeta mt-4" aria-labelledby="titulo-solicitud" id="solicitud-pendiente">
+        <h2 id="titulo-solicitud" class="text-base font-semibold">Solicitud en revisión</h2>
+        <p class="mt-2 text-sm">
+          Pediste el plan <strong th:text="${mi.planSolicitado.nombre}">Plan</strong>. Queda pendiente hasta que la administración lo active.
+        </p>
+        <button type="button" class="btn-fantasma mt-3" id="cancelar-solicitud">Cancelar solicitud</button>
+      </section>
+
+      <section class="mt-6" aria-labelledby="titulo-disponibles">
+        <h2 id="titulo-disponibles" class="text-base font-semibold">Planes disponibles</h2>
+        <div class="mt-3 grid gap-4 @2xl:grid-cols-2">
+          <article th:each="p : ${mi.disponibles}" class="tarjeta flex flex-col" th:attr="data-plan-id=${p.id}">
+            <h3 class="text-base font-semibold" th:text="${p.nombre}">Plan</h3>
+            <p class="mt-1 text-sm text-ceniza" th:text="${p.descripcion}">Descripción</p>
+            <p class="mt-2 text-2xl font-semibold">
+              <span th:text="${@etiquetas.precio(p.precio, p.moneda)}">$0</span>
+              <span class="text-base font-normal text-ceniza" th:text="${@etiquetas.periodo(p.precio, p.moneda, p.periodicidad)}">COP / mes</span>
+            </p>
+            <p class="mt-1 text-sm"><span th:text="${p.limiteConsultas}">0</span> consultas por <span th:text="${p.periodicidad.name() == 'ANUAL'} ? 'año' : 'mes'">mes</span></p>
+            <p class="mt-0.5 text-sm"><span th:text="${#numbers.formatInteger(p.limiteTokens, 1, 'POINT')}">0</span> tokens por <span th:text="${p.periodicidad.name() == 'ANUAL'} ? 'año' : 'mes'">mes</span></p>
+            <ul class="mt-3 list-disc space-y-1 pl-5 text-sm">
+              <li th:each="b : ${p.beneficios}" th:text="${b}">Beneficio</li>
+            </ul>
+            <div class="mt-4 pt-1">
+              <span th:if="${mi.plan != null and mi.plan.id == p.id and mi.estado == 'ACTIVA'}" class="etiqueta etiqueta-ok">Tu plan actual</span>
+              <span th:if="${mi.planSolicitado != null and mi.planSolicitado.id == p.id}" class="etiqueta etiqueta-alerta">Solicitado</span>
+              <button type="button" class="btn-primario"
+                      th:unless="${(mi.plan != null and mi.plan.id == p.id and mi.estado == 'ACTIVA') or (mi.planSolicitado != null and mi.planSolicitado.id == p.id)}"
+                      data-solicitar th:attr="data-id=${p.id}, aria-label='Solicitar este plan: ' + ${p.nombre}">Solicitar este plan</button>
+            </div>
+          </article>
+        </div>
+      </section>
+</div>
+
+</body>
+</html>

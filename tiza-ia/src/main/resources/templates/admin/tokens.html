@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Tokens')}"></head>
+<body class="bg-lienzo font-texto text-tinta">
+<a href="#contenido" class="salto">Saltar al contenido</a>
+<div class="flex h-dvh flex-col overflow-hidden lg:flex-row">
+  <header th:replace="~{fragmentos :: tira-movil('Administración', null, false)}"></header>
+  <aside th:replace="~{admin/fragmentos-admin :: barra(${seccion})}"></aside>
+  <main id="contenido" class="min-w-0 flex-1 overflow-y-auto">
+    <div class="mx-auto max-w-pagina px-4 py-6 sm:px-6">
+      <h1 class="text-2xl font-semibold leading-8">Tokens y consumo</h1>
+      <p class="mt-1.5 text-ceniza">
+        Consumo real de tokens informado por el proveedor de IA, cupo por usuario y movimientos. El cupo de cada plan se edita en
+        <a th:href="@{/admin/suscripciones(pestana='planes')}" class="font-medium text-verde-bosque underline">Suscripciones → Planes</a>.
+        Por privacidad, esta pantalla no muestra el contenido de las consultas.
+      </p>
+      <p id="estado-accion" role="status" class="mt-3 min-h-5 text-sm"></p>
+
+      <dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Consumo del mes">
+        <div class="tarjeta">
+          <dt class="text-sm text-ceniza">Tokens de entrada (mes)</dt>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums" id="kpi-entrada">—</dd>
+        </div>
+        <div class="tarjeta">
+          <dt class="text-sm text-ceniza">Tokens de salida (mes)</dt>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums" id="kpi-salida">—</dd>
+        </div>
+        <div class="tarjeta">
+          <dt class="text-sm text-ceniza">Costo estimado del mes</dt>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums" id="kpi-costo-mes">—</dd>
+        </div>
+        <div class="tarjeta">
+          <dt class="text-sm text-ceniza">Costo estimado histórico</dt>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums" id="kpi-costo-historico">—</dd>
+        </div>
+      </dl>
+      <p class="mt-2 text-xs text-ceniza" id="nota-tarifas">
+        Costos estimados en USD: tokens reales por la tarifa configurada para cada millón de tokens. No equivalen a la factura del proveedor.
+      </p>
+
+      <section class="tarjeta mt-4" aria-labelledby="titulo-grafica">
+        <h2 id="titulo-grafica" class="text-base font-semibold">Tokens por día (últimos 30 días)</h2>
+        <div id="grafica-dias" class="mt-3 overflow-x-auto" tabindex="0" role="img" aria-label="Gráfica de tokens por día"></div>
+        <p id="grafica-vacia" class="mt-2 hidden text-sm text-ceniza">Todavía no hay consumo registrado en este periodo.</p>
+      </section>
+
+      <section class="mt-6" aria-labelledby="titulo-top">
+        <h2 id="titulo-top" class="text-base font-semibold">Mayor consumo del mes</h2>
+        <div class="tarjeta relative mt-2 overflow-x-auto p-0" tabindex="0" role="region" aria-label="Usuarios con mayor consumo del mes">
+          <table class="tabla w-full text-left text-sm">
+            <caption class="sr-only">Usuarios con mayor consumo del mes</caption>
+            <thead>
+              <tr class="border-b border-linea">
+                <th scope="col" class="px-4 py-2.5 font-semibold">Usuario</th>
+                <th scope="col" class="px-4 py-2.5 text-right font-semibold">Entrada</th>
+                <th scope="col" class="px-4 py-2.5 text-right font-semibold">Salida</th>
+                <th scope="col" class="px-4 py-2.5 text-right font-semibold">Consultas</th>
+                <th scope="col" class="px-4 py-2.5 text-right font-semibold">Costo estimado</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-top"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="mt-6" aria-labelledby="titulo-usuarios">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="titulo-usuarios" class="text-base font-semibold">Cupo por usuario</h2>
+          <div class="w-full sm:w-72">
+            <label for="buscar-usuario" class="mb-1.5 block text-sm font-medium">Nombre o correo</label>
+            <input id="buscar-usuario" type="search" maxlength="100" class="campo" placeholder="Buscar…" autocomplete="off">
+          </div>
+        </div>
+        <div class="tarjeta relative mt-2 overflow-x-auto p-0" tabindex="0" role="region" aria-label="Cupo de tokens por usuario">
+          <table class="tabla w-full text-left text-sm">
+            <caption class="sr-only">Cupo de tokens de cada usuario en su ciclo actual</caption>
+            <thead>
+              <tr class="border-b border-linea">
+                <th scope="col" data-orden="nombre" class="px-4 py-2.5 font-semibold">Usuario</th>
+                <th scope="col" data-orden="plan" class="px-4 py-2.5 font-semibold">Plan</th>
+                <th scope="col" data-orden="consumido" class="px-4 py-2.5 text-right font-semibold">Usados</th>
+                <th scope="col" data-orden="limite" class="px-4 py-2.5 text-right font-semibold">Cupo</th>
+                <th scope="col" data-orden="disponible" class="px-4 py-2.5 text-right font-semibold">Disponible</th>
+                <th scope="col" data-orden="porcentaje" class="px-4 py-2.5 text-right font-semibold">%</th>
+                <th scope="col" data-orden="renovacion" class="px-4 py-2.5 font-semibold">Renovación</th>
+                <th scope="col" class="px-4 py-2.5 font-semibold"><span class="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-usuarios"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="mt-6" aria-labelledby="titulo-movimientos">
+        <h2 id="titulo-movimientos" class="text-base font-semibold">Historial de movimientos</h2>
+        <div class="tarjeta relative mt-2 overflow-x-auto p-0" tabindex="0" role="region" aria-label="Últimos movimientos de tokens">
+          <table class="tabla w-full text-left text-sm">
+            <caption class="sr-only">Últimos movimientos de tokens de todos los usuarios</caption>
+            <thead>
+              <tr class="border-b border-linea">
+                <th scope="col" data-orden="fecha" class="px-4 py-2.5 font-semibold">Fecha</th>
+                <th scope="col" data-orden="usuario" class="px-4 py-2.5 font-semibold">Usuario</th>
+                <th scope="col" data-orden="tipo" class="px-4 py-2.5 font-semibold">Tipo</th>
+                <th scope="col" data-orden="entrada" class="px-4 py-2.5 text-right font-semibold">Entrada</th>
+                <th scope="col" data-orden="salida" class="px-4 py-2.5 text-right font-semibold">Salida</th>
+                <th scope="col" data-orden="total" class="px-4 py-2.5 text-right font-semibold">Total</th>
+                <th scope="col" class="px-4 py-2.5 font-semibold">Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-movimientos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <dialog id="dialogo-tokens" aria-labelledby="titulo-dialogo-tokens" class="dialogo w-[min(94vw,30rem)]">
+        <form id="formulario-tokens" class="space-y-4 p-5" novalidate>
+          <h2 id="titulo-dialogo-tokens" class="text-lg font-semibold">Conceder tokens adicionales</h2>
+          <p class="text-sm text-ceniza" id="destino-tokens"></p>
+          <div>
+            <label for="tokens-cantidad" class="mb-1.5 block text-sm font-medium">Cantidad de tokens</label>
+            <input id="tokens-cantidad" name="tokens" type="number" min="1" max="10000000" step="1" class="campo" required>
+          </div>
+          <div>
+            <label for="tokens-nota" class="mb-1.5 block text-sm font-medium">Motivo (opcional)</label>
+            <input id="tokens-nota" name="nota" type="text" maxlength="200" class="campo">
+          </div>
+          <p class="text-xs text-ceniza">Los tokens adicionales valen solo para el ciclo en curso del usuario y quedan en el historial.</p>
+          <p id="error-tokens" role="alert" class="min-h-5 text-sm text-error"></p>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button type="button" id="cancelar-tokens" class="btn-fantasma">Cancelar</button>
+            <button type="submit" class="btn-primario">Conceder</button>
+          </div>
+        </form>
+      </dialog>
+    </div>
+  </main>
+</div>
+<script type="module" th:src="@{/js/menu.js}"></script>
+<script type="module" th:src="@{/js/admin-tokens.js}"></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Suscripciones')}"></head>
+<body class="bg-lienzo font-texto text-tinta">
+<a href="#contenido" class="salto">Saltar al contenido</a>
+<div class="flex h-dvh flex-col overflow-hidden lg:flex-row">
+  <header th:replace="~{fragmentos :: tira-movil('Administración', null, false)}"></header>
+  <aside th:replace="~{admin/fragmentos-admin :: barra(${seccion})}"></aside>
+  <main id="contenido" class="min-w-0 flex-1 overflow-y-auto">
+    <div class="mx-auto max-w-pagina px-4 py-6 sm:px-6">
+      <h1 class="text-2xl font-semibold leading-8">Suscripciones</h1>
+      <p class="mt-1.5 text-ceniza">
+        Suscripciones de los usuarios y planes comerciales. No hay cobros reales: los cambios los gestiona la administración.
+      </p>
+
+      <nav aria-label="Secciones de suscripciones" class="mt-5 flex gap-1 border-b border-linea">
+        <a th:href="@{/admin/suscripciones}" class="pestana" th:attr="aria-current=${pestana == 'suscripciones'} ? 'page' : null">Suscripciones</a>
+        <a th:href="@{/admin/suscripciones(pestana='planes')}" class="pestana" th:attr="aria-current=${pestana == 'planes'} ? 'page' : null">Planes</a>
+      </nav>
+      <p id="estado-accion" role="status" class="mt-3 min-h-5 text-sm"></p>
+
+      <div th:if="${pestana == 'suscripciones'}">
+        <form id="formulario-asignar-global" class="tarjeta flex flex-wrap items-end gap-3" novalidate>
+          <div class="min-w-48 flex-1">
+            <label for="usuario-asignar" class="mb-1.5 block text-sm font-medium">Usuario</label>
+            <select id="usuario-asignar" name="usuarioId" class="campo" required>
+              <option value="">Elige un usuario…</option>
+              <option th:each="p : ${personas}" th:if="${p.rol.name() != 'ADMIN'}" th:value="${p.id}" th:text="${p.nombre} + ' · ' + ${p.correo}">Usuario</option>
+            </select>
+          </div>
+          <div class="min-w-48 flex-1">
+            <label for="plan-asignar-global" class="mb-1.5 block text-sm font-medium">Plan</label>
+            <select id="plan-asignar-global" name="planId" class="campo" required>
+              <option th:each="p : ${planes}" th:if="${p.activo}" th:value="${p.id}" th:text="${p.nombre} + ' · ' + ${@etiquetas.precio(p.precio, p.moneda)}">Plan</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primario">Asignar suscripción</button>
+        </form>
+
+        <form method="get" th:action="@{/admin/suscripciones}" role="search" aria-label="Buscar y filtrar suscripciones"
+              class="mt-5 grid gap-3 sm:grid-cols-[1fr_11rem_11rem_auto] sm:items-end">
+          <div>
+            <label for="filtro-q" class="mb-1.5 block text-sm font-medium">Nombre o correo</label>
+            <input id="filtro-q" name="q" type="search" maxlength="100" class="campo" th:value="${q}" placeholder="Buscar…" autocomplete="off">
+          </div>
+          <div>
+            <label for="filtro-estado" class="mb-1.5 block text-sm font-medium">Estado</label>
+            <select id="filtro-estado" name="estado" class="campo">
+              <option value="">Todos</option>
+              <option value="ACTIVA" th:selected="${estado == 'ACTIVA'}">Activa</option>
+              <option value="PENDIENTE" th:selected="${estado == 'PENDIENTE'}">Pendiente</option>
+              <option value="VENCIDA" th:selected="${estado == 'VENCIDA'}">Vencida</option>
+              <option value="CANCELADA" th:selected="${estado == 'CANCELADA'}">Cancelada</option>
+            </select>
+          </div>
+          <div>
+            <label for="filtro-plan" class="mb-1.5 block text-sm font-medium">Plan</label>
+            <select id="filtro-plan" name="planId" class="campo">
+              <option value="">Todos</option>
+              <option th:each="p : ${planes}" th:value="${p.id}" th:text="${p.nombre}" th:selected="${planId != null and planId == p.id}">Plan</option>
+            </select>
+          </div>
+          <input type="hidden" name="orden" th:value="${pag.orden}">
+          <input type="hidden" name="dir" th:value="${pag.direccion}">
+          <input type="hidden" name="tamano" th:value="${pag.tamano}">
+          <div class="flex gap-2">
+            <button type="submit" class="btn-primario">Filtrar</button>
+            <a th:href="@{/admin/suscripciones}" class="btn-fantasma">Limpiar</a>
+          </div>
+        </form>
+
+        <div class="tarjeta relative mt-4 overflow-x-auto p-0" tabindex="0" role="region" aria-label="Tabla de suscripciones">
+          <table class="tabla w-full text-left text-sm" id="tabla-suscripciones">
+            <caption class="sr-only">Suscripciones</caption>
+            <thead>
+              <tr class="border-b border-linea">
+                <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'usuario', 'Usuario')}"></th>
+                <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'plan', 'Plan')}"></th>
+                <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'estado', 'Estado')}"></th>
+                <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'inicio', 'Inicio')}"></th>
+                <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'vencimiento', 'Vencimiento')}"></th>
+                <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'periodicidad', 'Periodicidad')}"></th>
+                <th th:replace="~{admin/fragmentos-admin :: orden(${tabla}, 'precio', 'Precio')}"></th>
+                <th scope="col" class="px-4 py-2.5 font-semibold"><span class="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:if="${#lists.isEmpty(pag.elementos)}">
+                <td colspan="8" class="px-4 py-8 text-center text-ceniza">No hay suscripciones que coincidan.</td>
+              </tr>
+              <tr th:each="s : ${pag.elementos}" class="border-b border-linea last:border-0" th:attr="data-estado=${s.estado}">
+                <td class="px-4 py-2.5 wrap-anywhere">
+                  <a th:href="@{/admin/usuarios/{id}(id=${s.usuarioId})}" th:text="${s.usuario} ?: 'Usuario eliminado'" class="font-medium underline">Nombre</a>
+                  <span class="block text-ceniza" th:text="${s.correo} ?: '—'">correo</span>
+                </td>
+                <td class="px-4 py-2.5" th:text="${s.plan}">Plan</td>
+                <td class="px-4 py-2.5"><span class="etiqueta" th:classappend="${@etiquetas.clase(s.estado)}" th:text="${@etiquetas.estado(s.estado)}">Activa</span></td>
+                <td class="px-4 py-2.5" th:text="${@etiquetas.fecha(s.inicio)}">—</td>
+                <td class="px-4 py-2.5" th:text="${s.vencimiento != null} ? ${@etiquetas.fecha(s.vencimiento)} : 'Sin vencimiento'">—</td>
+                <td class="px-4 py-2.5" th:text="${s.periodicidad.name() == 'ANUAL'} ? 'Anual' : 'Mensual'">Mensual</td>
+                <td class="px-4 py-2.5" th:text="${@etiquetas.precio(s.precio, s.moneda)}">$0</td>
+                <td class="px-4 py-2.5">
+                  <div class="flex flex-wrap justify-end gap-2">
+                    <button type="button" th:if="${s.estado == 'PENDIENTE'}" class="btn-primario min-h-9 py-1" data-accion="activar-suscripcion"
+                            th:attr="data-id=${s.id}, data-nombre=${s.usuario}, data-plan=${s.plan}">Activar</button>
+                    <button type="button" th:if="${(s.estado == 'ACTIVA' or s.estado == 'VENCIDA') and s.vencimiento != null}" class="btn-fantasma min-h-9 py-1" data-accion="renovar-suscripcion"
+                            th:attr="data-id=${s.id}, data-nombre=${s.usuario}, data-plan=${s.plan}">Renovar</button>
+                    <button type="button" th:if="${s.estado != 'CANCELADA'}" class="btn-fantasma min-h-9 py-1" data-accion="cancelar-suscripcion"
+                            th:attr="data-id=${s.id}, data-nombre=${s.usuario}, data-plan=${s.plan}, data-pendiente=${s.estado == 'PENDIENTE'}"
+                            th:text="${s.estado == 'PENDIENTE'} ? 'Rechazar' : 'Cancelar'">Cancelar</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div th:replace="~{admin/fragmentos-admin :: paginacion(${tabla}, 'suscripciones')}"></div>
+      </div>
+
+      <div th:if="${pestana == 'planes'}">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-sm text-ceniza">Precio, beneficios y límite de consultas se definen aquí y se muestran igual en toda la plataforma.</p>
+          <button type="button" id="boton-nuevo-plan" class="btn-primario">Nuevo plan</button>
+        </div>
+        <div class="mt-4 grid gap-4 md:grid-cols-2" id="lista-planes">
+          <article th:each="p : ${planes}" class="tarjeta flex flex-col" th:attr="data-plan-id=${p.id}">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base font-semibold" data-campo="nombre" th:text="${p.nombre}">Plan</h2>
+              <span class="etiqueta" th:classappend="${p.activo} ? 'etiqueta-ok' : 'etiqueta-neutra'" th:text="${p.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+              <span th:if="${p.predeterminado}" class="etiqueta etiqueta-neutra">Para cuentas nuevas</span>
+            </div>
+            <p class="mt-1 text-sm text-ceniza" data-campo="descripcion" th:text="${p.descripcion}">Descripción</p>
+            <p class="mt-3 text-2xl font-semibold">
+              <span th:text="${@etiquetas.precio(p.precio, p.moneda)}">$0</span>
+              <span class="text-base font-normal text-ceniza" th:text="${@etiquetas.periodo(p.precio, p.moneda, p.periodicidad)}">COP / mes</span>
+            </p>
+            <dl class="mt-2 grid gap-1 text-sm sm:grid-cols-[9rem_1fr]">
+              <dt class="text-ceniza">Límite de consultas</dt>
+              <dd><span data-campo="limite" th:text="${p.limiteConsultas}">0</span> por <span th:text="${p.periodicidad.name() == 'ANUAL'} ? 'año' : 'mes'">mes</span></dd>
+              <dt class="text-ceniza">Cupo de tokens</dt>
+              <dd><span data-campo="tokens" th:text="${p.limiteTokens}" class="hidden"></span><span th:text="${#numbers.formatInteger(p.limiteTokens, 1, 'POINT')}">0</span> por <span th:text="${p.periodicidad.name() == 'ANUAL'} ? 'año' : 'mes'">mes</span></dd>
+              <dt class="text-ceniza">Genera documentos</dt>
+              <dd th:text="${p.generaDocumentos} ? 'Sí' : 'No'" data-campo="documentos">No</dd>
+              <dt class="text-ceniza">Usuarios con el plan</dt>
+              <dd th:text="${p.usuarios}">0</dd>
+            </dl>
+            <ul class="mt-3 list-disc space-y-1 pl-5 text-sm" data-campo="beneficios">
+              <li th:each="b : ${p.beneficios}" th:text="${b}">Beneficio</li>
+            </ul>
+            <span class="hidden" data-campo="precio" th:text="${p.precio}"></span>
+            <span class="hidden" data-campo="moneda" th:text="${p.moneda}"></span>
+            <span class="hidden" data-campo="periodicidad" th:text="${p.periodicidad}"></span>
+            <div class="mt-4 flex flex-wrap gap-2 pt-1">
+              <button type="button" class="btn-fantasma min-h-9 py-1" data-accion="editar-plan" th:attr="data-id=${p.id}, aria-label='Editar el plan ' + ${p.nombre}">Editar</button>
+              <button type="button" class="btn-fantasma min-h-9 py-1" th:if="${!p.predeterminado}" data-accion="activo-plan"
+                      th:attr="data-id=${p.id}, data-nombre=${p.nombre}, data-activo=${!p.activo}"
+                      th:text="${p.activo} ? 'Desactivar' : 'Activar'">Desactivar</button>
+            </div>
+          </article>
+        </div>
+
+        <dialog id="dialogo-plan" aria-labelledby="titulo-dialogo-plan"
+                class="dialogo w-[min(94vw,34rem)]">
+          <form id="formulario-plan" class="space-y-4 p-5" novalidate>
+            <h2 id="titulo-dialogo-plan" class="text-lg font-semibold">Nuevo plan</h2>
+            <div>
+              <label for="plan-nombre" class="mb-1.5 block text-sm font-medium">Nombre</label>
+              <input id="plan-nombre" name="nombre" type="text" maxlength="60" class="campo" required>
+            </div>
+            <div>
+              <label for="plan-descripcion" class="mb-1.5 block text-sm font-medium">Descripción</label>
+              <textarea id="plan-descripcion" name="descripcion" rows="2" maxlength="300" class="campo" required></textarea>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label for="plan-precio" class="mb-1.5 block text-sm font-medium">Precio</label>
+                <input id="plan-precio" name="precio" type="number" min="0" step="1" inputmode="decimal" class="campo" required>
+              </div>
+              <div>
+                <label for="plan-moneda" class="mb-1.5 block text-sm font-medium">Moneda</label>
+                <select id="plan-moneda" name="moneda" class="campo"><option value="COP">COP</option><option value="USD">USD</option></select>
+              </div>
+              <div>
+                <label for="plan-periodicidad" class="mb-1.5 block text-sm font-medium">Periodicidad</label>
+                <select id="plan-periodicidad" name="periodicidad" class="campo"><option value="MENSUAL">Mensual</option><option value="ANUAL">Anual</option></select>
+              </div>
+            </div>
+            <div>
+              <label for="plan-limite" class="mb-1.5 block text-sm font-medium">Límite de consultas por periodo</label>
+              <input id="plan-limite" name="limiteConsultas" type="number" min="1" max="100000" step="1" class="campo" required>
+            </div>
+            <label class="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="generaDocumentos" class="size-4 accent-verde-bosque">
+              Permite generar documentos (resoluciones, actas y respuestas)
+            </label>
+            <div>
+              <label for="plan-tokens" class="mb-1.5 block text-sm font-medium">Cupo de tokens por periodo</label>
+              <input id="plan-tokens" name="limiteTokens" type="number" min="1000" max="1000000000" step="1" class="campo" aria-describedby="ayuda-tokens">
+              <p id="ayuda-tokens" class="mt-1 text-xs text-ceniza">
+                Tokens de entrada y salida que la IA puede procesar por periodo (mínimo 1.000). Es el cupo comercial: no depende de la ventana de
+                contexto del modelo. Si lo dejas vacío se calcula con unos 4.000 tokens por cada consulta del límite.
+              </p>
+            </div>
+            <div>
+              <label for="plan-beneficios" class="mb-1.5 block text-sm font-medium">Beneficios (uno por línea)</label>
+              <textarea id="plan-beneficios" name="beneficios" rows="4" class="campo"></textarea>
+            </div>
+            <p id="error-plan" role="alert" class="min-h-5 text-sm text-error"></p>
+            <div class="flex flex-wrap justify-end gap-2">
+              <button type="button" id="cancelar-plan" class="btn-fantasma">Cancelar</button>
+              <button type="submit" class="btn-primario">Guardar plan</button>
+            </div>
+          </form>
+        </dialog>
+      </div>
+    </div>
+  </main>
+</div>
+<dialog th:replace="~{fragmentos :: confirmacion}"></dialog>
+<script type="module" th:src="@{/js/menu.js}"></script>
+<script type="module" th:src="@{/js/admin.js}"></script>
+</body>
+</html>

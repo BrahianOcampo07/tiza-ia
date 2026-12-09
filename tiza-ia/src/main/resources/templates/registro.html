@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Completa tu registro')}"></head>
+<body class="bg-lienzo font-texto text-tinta">
+<main class="mx-auto flex min-h-dvh w-full max-w-[30rem] flex-col justify-center px-4 py-8">
+  <div class="tarjeta">
+    <h1 class="text-2xl font-semibold leading-8">Completa tu registro</h1>
+    <p class="mt-1.5 text-ceniza">Para empezar necesitamos tu nombre y el de tu institución educativa.</p>
+    <form id="formulario-registro" class="mt-5 space-y-4" novalidate>
+      <div>
+        <label for="registro-nombre" class="mb-1.5 block text-sm font-medium">Nombre</label>
+        <input id="registro-nombre" name="nombre" type="text" maxlength="100" autocomplete="name" class="campo" required
+               th:value="${usuario.nombre}" aria-describedby="error-nombre">
+        <p id="error-nombre" class="mt-1 text-sm text-error"></p>
+      </div>
+      <div>
+        <label for="registro-institucion" class="mb-1.5 block text-sm font-medium">Institución educativa</label>
+        <input id="registro-institucion" name="institucion" type="text" maxlength="150" autocomplete="organization" class="campo" required
+               aria-describedby="error-institucion">
+        <p id="error-institucion" class="mt-1 text-sm text-error"></p>
+      </div>
+      <p class="text-xs text-ceniza">Los datos de pago no se piden aquí ni se guardan en Tiza IA.</p>
+      <p id="estado-registro" role="alert" class="min-h-5 text-sm text-error"></p>
+      <button type="submit" class="btn-primario w-full justify-center">Guardar y continuar</button>
+    </form>
+  </div>
+  <form th:action="@{/logout}" method="post" class="mt-4 text-center">
+    <button type="submit" class="enlace text-sm text-ceniza underline">Cerrar sesión</button>
+  </form>
+</main>
+<script type="module" th:src="@{/js/registro.js}"></script>
+</body>
+</html>

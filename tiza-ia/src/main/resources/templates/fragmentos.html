@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="cabeza(titulo)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titulo} + ' · Tiza IA'">Tiza IA</title>
+  <meta name="theme-color" content="#133A29">
+  <link rel="icon" type="image/svg+xml" th:href="@{/img/favicon.svg}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/preferencias-inicial.js}"></script>
+  <meta name="csrf-token" th:content="${_csrf?.token}">
+  <meta name="csrf-header" th:content="${_csrf?.headerName}">
+</head>
+<body>
+
+<a th:fragment="logotipo" th:href="@{/}" class="inline-flex min-h-10 items-center gap-1.5 text-gris-carbon no-underline" aria-label="Tiza.ia, inicio">
+  <img th:src="@{/img/isotipo-bosque.svg}" alt="" width="36" height="36" class="size-9">
+  <span class="font-titulos text-[26px] font-bold leading-none tracking-tight">Tiza<span class="text-acceso-ia-app">.ia</span></span>
+</a>
+
+<a th:fragment="logotipo-oscuro" th:href="@{/}" class="inline-flex min-h-10 items-center gap-2 text-[#F4F1E8] no-underline" aria-label="Tiza.ia, inicio">
+  <img th:src="@{/img/isotipo-marfil.svg}" alt="" width="30" height="30" class="size-[30px]">
+  <span class="font-titulos text-[23px] font-bold leading-none tracking-[-0.02em]">Tiza<span class="text-[#5BCB78]">.ia</span></span>
+</a>
+
+<span th:fragment="avatar-asistente(tamano)" aria-hidden="true"
+      class="tablero inline-flex shrink-0 items-center justify-center rounded-[9px]"
+      th:classappend="${tamano == 'grande'} ? 'size-[52px] rounded-[14px] p-2.5' : 'size-[30px] p-1.5'">
+  <img th:src="@{/img/isotipo-marfil.svg}" alt="" class="size-full">
+</span>
+
+<header th:fragment="barra-superior" class="flex h-15 items-center justify-between gap-3 border-b border-division bg-lienzo px-4 sm:px-6">
+  <div class="flex items-center gap-3">
+    <a th:replace="~{fragmentos :: logotipo}"></a>
+  </div>
+  <nav aria-label="Principal" class="flex items-center gap-2">
+    <a th:href="@{/planes}" class="btn-texto min-h-10 text-sm">Planes</a>
+    <a th:href="@{/app}" class="btn-pildora w-auto" th:text="${usuario != null} ? 'Mis consultas' : 'Entrar'">Entrar</a>
+  </nav>
+</header>
+
+<header th:fragment="tira-movil(titulo, subtitulo, conNuevaConsulta)" class="tira-movil">
+  <button type="button" id="boton-menu" aria-controls="barra-lateral" aria-expanded="false" aria-label="Abrir menú" class="btn-icono">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
+  </button>
+  <div class="min-w-0 flex-1 leading-tight" th:classappend="${conNuevaConsulta} ? 'text-center'">
+    <span class="block truncate text-[15px] font-bold" th:text="${titulo}">Tiza.ia</span>
+    <span th:if="${subtitulo != null}" class="block text-xs text-ceniza" th:text="${subtitulo}">Tiza.ia · orientación jurídica</span>
+  </div>
+  <a th:if="${conNuevaConsulta}" th:href="@{/app}" aria-label="Nueva consulta" class="btn-icono bg-lateral-fondo text-lateral-texto no-underline hover:bg-verde-bosque">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+  </a>
+</header>
+
+<div th:fragment="cabecera-barra" class="cabecera-barra hidden items-center justify-between gap-2 px-1.5 lg:flex">
+  <div class="flex min-w-0 items-center gap-2">
+    <a th:replace="~{fragmentos :: logotipo-oscuro}"></a>
+  </div>
+  <button type="button" id="boton-plegar" aria-controls="barra-lateral" aria-expanded="true" aria-label="Plegar barra lateral"
+          title="Plegar barra lateral" class="btn-icono-lateral">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+  </button>
+</div>
+
+<div th:fragment="cuenta(subtitulo, conOpcionesDeUsuario)" class="relative">
+  <div id="menu-cuenta" role="menu" aria-label="Cuenta" hidden class="menu-cuenta">
+    <div class="mb-1 border-b border-division px-3 py-2.5">
+      <div class="truncate text-sm font-semibold" th:text="${usuario?.nombre}">Persona</div>
+      <div class="truncate text-[13px] text-ceniza" th:text="${usuario?.correo} ?: 'Sin correo'">correo</div>
+    </div>
+    <th:block th:if="${conOpcionesDeUsuario}">
+      <a role="menuitem" th:href="@{/app/perfil}" class="item-menu" data-abrir-ajustes="cuenta">
+        <svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil
+      </a>
+      <a role="menuitem" th:href="@{/app/suscripcion}" class="item-menu" data-abrir-ajustes="suscripcion">
+        <svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/></svg>Suscripción
+      </a>
+      <div class="my-1 h-px bg-division"></div>
+    </th:block>
+    <!-- La administración no tiene la ventana «Plan y ajustes»: su acceso a la guía está en este menú. -->
+    <a th:unless="${conOpcionesDeUsuario}" role="menuitem" th:href="@{/guia}" target="_blank" rel="noopener" class="item-menu">
+      <svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>Guía de uso<span class="sr-only">(se abre en una pestaña nueva)</span>
+    </a>
+    <form th:action="@{/logout}" method="post">
+      <button role="menuitem" type="submit" class="item-menu w-full text-left">
+        <svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión
+      </button>
+    </form>
+  </div>
+  <button type="button" id="boton-cuenta" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-cuenta" class="boton-cuenta">
+    <span aria-hidden="true" class="avatar-cuenta"
+          th:text="${usuario != null and !#strings.isEmpty(usuario.nombre)} ? ${#strings.toUpperCase(#strings.substring(usuario.nombre, 0, 1))} : '?'">P</span>
+    <span class="solo-expandida flex min-w-0 flex-col leading-tight">
+      <span class="truncate text-sm font-semibold" th:text="${usuario?.nombre}">Persona</span>
+      <span class="text-xs text-lateral-suave" th:text="${subtitulo}">Perfil, suscripción y sesión</span>
+    </span>
+    <svg class="solo-expandida ml-auto shrink-0 text-lateral-suave" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+  </button>
+</div>
+
+<dialog th:fragment="confirmacion" id="dialogo-confirmar" aria-labelledby="confirmar-titulo" class="dialogo">
+  <form method="dialog" class="space-y-3 p-5">
+    <h2 id="confirmar-titulo" class="text-lg font-semibold"></h2>
+    <p id="confirmar-texto" class="text-sm text-ceniza"></p>
+    <div class="flex flex-wrap justify-end gap-2 pt-1">
+      <button type="submit" value="cancelar" class="btn-fantasma">Cancelar</button>
+      <button type="submit" value="confirmar" id="confirmar-aceptar" class="btn-primario"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog th:fragment="renombrar" id="dialogo-renombrar" aria-labelledby="renombrar-titulo" class="dialogo">
+  <form method="dialog" class="space-y-3 p-5" novalidate>
+    <h2 id="renombrar-titulo" class="text-base font-semibold">Renombrar conversación</h2>
+    <div>
+      <label for="renombrar-nombre" class="mb-1.5 block text-sm font-medium">Nombre</label>
+      <input id="renombrar-nombre" name="nombre" type="text" maxlength="80" autocomplete="off" class="campo" aria-describedby="renombrar-error">
+      <p id="renombrar-error" class="mt-1.5 min-h-5 text-sm text-error" aria-live="assertive"></p>
+    </div>
+    <div class="flex flex-wrap justify-end gap-2 pt-1">
+      <button type="submit" value="cancelar" class="btn-fantasma">Cancelar</button>
+      <button type="submit" value="confirmar" id="renombrar-aceptar" class="btn-primario">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<aside th:fragment="barra-lateral(grupos, archivadas, activa)" id="barra-lateral" data-colapsada="false"
+       class="tablero barra-lateral sobre-bosque" th:attr="data-activa=${activa}"
+       aria-label="Menú de la aplicación">
+  <div th:replace="~{fragmentos :: cabecera-barra}"></div>
+
+  <a th:href="@{/app}" class="nueva-consulta flex min-h-11 items-center gap-2.5 rounded-xl bg-lateral-texto px-3 text-[15px] font-bold text-lateral-fondo no-underline transition-colors hover:bg-white"
+     title="Nueva consulta (Ctrl K)" aria-keyshortcuts="Control+K">
+    <svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+    <span class="solo-expandida">Nueva consulta</span>
+    <kbd class="solo-expandida ml-auto font-sans text-xs font-semibold text-[#4A5E52]" aria-hidden="true">Ctrl K</kbd>
+  </a>
+
+  <div class="solo-expandida-bloque flex min-h-0 flex-1 flex-col gap-3.5" th:if="${grupos != null}">
+    <div th:unless="${#lists.isEmpty(grupos) and #lists.isEmpty(archivadas)}">
+      <label for="buscar-consultas" class="sr-only">Buscar consultas</label>
+      <div class="relative">
+        <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lateral-rotulo" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="buscar-consultas" type="search" autocomplete="off" placeholder="Buscar" maxlength="100"
+               class="h-10 w-full rounded-[10px] border border-lateral-texto/15 bg-white/[0.06] pl-10 pr-3 text-[13.5px] text-lateral-texto transition-colors placeholder:text-lateral-texto/70 hover:bg-white/[0.09] focus:bg-white/[0.1]">
+      </div>
+    </div>
+    <nav aria-labelledby="titulo-historial" class="-mx-1 flex-1 overflow-y-auto px-1">
+      <h2 id="titulo-historial" class="sr-only">Historial</h2>
+      <div th:if="${#lists.isEmpty(grupos)}" class="px-2.5 pt-1.5">
+        <p class="rotulo-lateral">Recientes</p>
+        <p class="mt-1 text-sm leading-snug text-lateral-suave">Tus consultas aparecerán aquí.</p>
+      </div>
+      <p id="sin-resultados" class="hidden px-2.5 text-sm text-lateral-suave" role="status">Ninguna consulta coincide.</p>
+      <section th:each="g : ${grupos}" class="mb-1" data-grupo>
+        <h3 class="rotulo-lateral px-2.5 pb-1.5 pt-3" th:text="${g.titulo}">Hoy</h3>
+        <ul class="flex flex-col gap-0.5">
+          <li th:each="c : ${g.conversaciones}" data-consulta class="fila-historial group">
+            <a th:href="@{/app/c/{id}(id=${c.id})}" class="item-lateral" th:title="${c.titulo}"
+               th:attr="aria-current=${c.id == activa} ? 'page' : null">
+              <svg aria-hidden="true" class="icono-conversacion" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>
+              <span class="truncate" th:text="${c.titulo}" data-titulo>Título</span>
+            </a>
+            <button type="button" class="boton-fila" data-menu-conversacion="activa" th:attr="data-id=${c.id}, data-titulo=${c.titulo}, aria-label='Opciones de la consulta ' + ${c.titulo}"
+                    aria-haspopup="menu" aria-expanded="false" aria-controls="menu-conversacion">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <details th:unless="${#lists.isEmpty(archivadas)}" id="seccion-archivadas" class="mt-2 border-t border-lateral-texto/15 pt-2" data-grupo
+               th:attr="open=${archivadasAbiertas} ? 'open' : null">
+        <summary class="item-lateral cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+          <svg class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg>
+          <span>Archivadas <span class="text-lateral-suave" th:text="'(' + ${#lists.size(archivadas)} + ')'">(1)</span></span>
+        </summary>
+        <ul class="mt-1 flex flex-col gap-0.5">
+          <li th:each="c : ${archivadas}" data-consulta class="fila-historial group">
+            <a th:href="@{/app/c/{id}(id=${c.id})}" class="item-lateral" th:title="${c.titulo}"
+               th:attr="aria-current=${c.id == activa} ? 'page' : null">
+              <svg aria-hidden="true" class="icono-conversacion opacity-50" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>
+              <span class="truncate" th:text="${c.titulo}" data-titulo>Título</span>
+            </a>
+            <button type="button" class="boton-fila" data-menu-conversacion="archivada" th:attr="data-id=${c.id}, data-titulo=${c.titulo}, aria-label='Opciones de la consulta archivada ' + ${c.titulo}"
+                    aria-haspopup="menu" aria-expanded="false" aria-controls="menu-conversacion">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+            </button>
+          </li>
+        </ul>
+      </details>
+    </nav>
+  </div>
+  <div th:if="${grupos == null}" class="flex-1"></div>
+
+  <!-- Plan y ajustes: abre la ventana emergente (ajustes.js); sin JavaScript lleva a la página de suscripción. -->
+  <a th:href="@{/app/suscripcion}" class="item-lateral boton-ajustes" data-abrir-ajustes="suscripcion" aria-haspopup="dialog" title="Plan y ajustes">
+    <svg class="shrink-0 text-lateral-acento" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    <span class="solo-expandida">Plan y ajustes</span>
+  </a>
+
+  <div th:replace="~{fragmentos :: cuenta('Perfil, suscripción y sesión', true)}"></div>
+</aside>
+
+<form th:fragment="compositor(grande)" id="formulario-consulta" class="flex w-full max-w-[780px] flex-col gap-2" novalidate
+      th:attr="data-conversacion=${activa}, data-limite=${limite}">
+  <label for="texto" class="sr-only">Tu consulta</label>
+  <div class="compositor tablero text-lateral-texto"
+       th:attr="data-forma=${grande} ? 'grande' : 'compacto'">
+    <textarea id="texto" name="texto" th:rows="${grande} ? 2 : 1" th:maxlength="${limite}"
+              class="compositor-campo block max-h-52 w-full resize-none border-0 bg-transparent leading-normal text-lateral-texto outline-2 outline-transparent focus:outline-transparent"
+              th:placeholder="${grande} ? 'Describe la situación sin nombres ni documentos de estudiantes…' : 'Pregunta algo más sobre este caso…'"
+              aria-describedby="estado-envio contador ayuda-envio aviso-privacidad"></textarea>
+    <span id="ayuda-envio" class="sr-only">Enter envía; Mayús más Enter inserta un salto de línea.</span>
+    <div class="compositor-acciones flex items-center gap-3">
+      <span id="contador" class="text-xs tabular-nums text-lateral-suave" th:text="'0 / ' + ${limite}">0 / 2000</span>
+      <button type="submit" id="boton-enviar" aria-label="Enviar consulta" title="Enviar consulta" data-vacio="true"
+              class="enviar inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-lateral-acento text-[#0F3220] transition-[opacity,transform] duration-150 hover:bg-[#6FD88A] active:scale-95 data-[vacio=true]:opacity-60 disabled:cursor-not-allowed">
+        <svg class="icono-enviar" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+        <svg class="icono-detener hidden" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      </button>
+    </div>
+  </div>
+  <p id="estado-envio" role="status" class="min-h-0 text-center text-sm text-ceniza empty:hidden"></p>
+  <p id="aviso-privacidad" class="text-center text-xs text-ceniza">No incluyas nombres ni documentos de estudiantes. Tiza.ia puede equivocarse.</p>
+</form>
+
+<!-- Ventana emergente «Plan y ajustes»: suscripción (datos de /api/suscripcion), apariencia, preferencias y cuenta.
+     Las preferencias se guardan solo en este navegador (localStorage) y se aplican con preferencias.js. -->
+<dialog th:fragment="ajustes" id="dialogo-ajustes" aria-labelledby="ajustes-titulo" class="dialogo ajustes">
+  <div class="ajustes-encabezado">
+    <h2 id="ajustes-titulo" class="font-titulos text-base font-semibold">Plan y ajustes</h2>
+    <button type="button" id="ajustes-cerrar" class="ajustes-cerrar" aria-label="Cerrar ventana">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="ajustes-cuerpo">
+    <div class="ajustes-lateral">
+    <div role="tablist" aria-label="Secciones de ajustes" aria-orientation="vertical" class="ajustes-tabs">
+      <button type="button" role="tab" id="tab-ajustes-suscripcion" aria-controls="panel-ajustes-suscripcion" data-tab-ajustes="suscripcion" class="ajustes-tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><span>Suscripción</span></button>
+      <button type="button" role="tab" id="tab-ajustes-apariencia" aria-controls="panel-ajustes-apariencia" data-tab-ajustes="apariencia" class="ajustes-tab ajustes-tab-grupo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span>Apariencia</span></button>
+      <button type="button" role="tab" id="tab-ajustes-preferencias" aria-controls="panel-ajustes-preferencias" data-tab-ajustes="preferencias" class="ajustes-tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Preferencias</span></button>
+      <button type="button" role="tab" id="tab-ajustes-cuenta" aria-controls="panel-ajustes-cuenta" data-tab-ajustes="cuenta" class="ajustes-tab ajustes-tab-grupo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Cuenta</span></button>
+    </div>
+    <!-- No es una pestaña: abre el manual en otra pestaña del navegador, sin perder lo que se esté escribiendo. -->
+    <a th:href="@{/guia}" target="_blank" rel="noopener" class="ajustes-tab ajustes-guia"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span>Guía de uso</span><span class="sr-only">(se abre en una pestaña nueva)</span></a>
+    </div>
+
+    <div class="ajustes-paneles">
+      <section role="tabpanel" id="panel-ajustes-suscripcion" aria-labelledby="tab-ajustes-suscripcion" tabindex="0" class="ajustes-panel" hidden>
+        <h3 class="ajustes-seccion">Suscripción</h3>
+        <div id="ajustes-suscripcion" aria-busy="true">
+          <p class="text-sm text-ceniza">Cargando tu plan…</p>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="panel-ajustes-apariencia" aria-labelledby="tab-ajustes-apariencia" tabindex="0" class="ajustes-panel" hidden>
+        <h3 class="ajustes-seccion">Apariencia</h3>
+        <div class="ajuste-fila" role="radiogroup" aria-labelledby="rot-tema">
+          <div class="ajuste-texto"><p id="rot-tema" class="ajuste-rotulo">Tema</p><p class="ajuste-desc">Claro, oscuro o el del dispositivo.</p></div>
+          <div class="segmentado">
+            <label><input type="radio" name="tema" value="sistema"><span>Sistema</span></label>
+            <label><input type="radio" name="tema" value="claro"><span>Claro</span></label>
+            <label><input type="radio" name="tema" value="oscuro"><span>Oscuro</span></label>
+          </div>
+        </div>
+        <div class="ajuste-fila" role="radiogroup" aria-labelledby="rot-texto">
+          <div class="ajuste-texto"><p id="rot-texto" class="ajuste-rotulo">Tamaño del texto</p><p class="ajuste-desc">Cambia el texto de los mensajes.</p></div>
+          <div class="segmentado">
+            <label><input type="radio" name="texto" value="pequeno"><span>Pequeño</span></label>
+            <label><input type="radio" name="texto" value="normal"><span>Normal</span></label>
+            <label><input type="radio" name="texto" value="grande"><span>Grande</span></label>
+          </div>
+        </div>
+        <div class="ajuste-fila" role="radiogroup" aria-labelledby="rot-densidad">
+          <div class="ajuste-texto"><p id="rot-densidad" class="ajuste-rotulo">Densidad de la conversación</p><p class="ajuste-desc">Espacio entre los mensajes.</p></div>
+          <div class="segmentado">
+            <label><input type="radio" name="densidad" value="comoda"><span>Cómoda</span></label>
+            <label><input type="radio" name="densidad" value="compacta"><span>Compacta</span></label>
+          </div>
+        </div>
+        <div class="ajustes-vista-previa" aria-hidden="true">
+          <p class="vista-previa-usuario tablero">¿Qué pasos debo seguir antes de una sanción?</p>
+          <div class="markdown"><p>Garantiza el <strong>debido proceso</strong>: notifica por escrito y permite que la familia presente sus descargos.</p></div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="panel-ajustes-preferencias" aria-labelledby="tab-ajustes-preferencias" tabindex="0" class="ajustes-panel" hidden>
+        <h3 class="ajustes-seccion">Preferencias</h3>
+        <div class="ajuste-fila" role="radiogroup" aria-labelledby="rot-envio">
+          <div class="ajuste-texto"><p id="rot-envio" class="ajuste-rotulo">Enviar la consulta con</p><p id="ayuda-envio-ajustes" class="ajuste-desc"></p></div>
+          <div class="segmentado">
+            <label><input type="radio" name="envio" value="enter"><span>Enter</span></label>
+            <label><input type="radio" name="envio" value="ctrl"><span>Ctrl + Enter</span></label>
+          </div>
+        </div>
+        <label class="ajuste-fila ajustes-interruptor">
+          <span class="ajuste-texto"><span class="ajuste-rotulo">Reducir animaciones</span>
+            <span class="ajuste-desc">Quita fundidos, giros y desplazamientos suaves. Se activa solo si tu sistema lo pide.</span></span>
+          <input type="checkbox" name="movimiento" role="switch">
+          <span class="interruptor-pista" aria-hidden="true"></span>
+        </label>
+        <div class="ajuste-fila">
+          <div class="ajuste-texto"><p class="ajuste-rotulo">Valores por defecto</p><p class="ajuste-desc">Estas preferencias se guardan solo en este navegador.</p></div>
+          <button type="button" id="ajustes-restablecer" class="btn-fantasma">Restablecer valores</button>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="panel-ajustes-cuenta" aria-labelledby="tab-ajustes-cuenta" tabindex="0" class="ajustes-panel" hidden>
+        <h3 class="ajustes-seccion">Cuenta</h3>
+        <div id="ajustes-cuenta" aria-busy="true">
+          <p class="text-sm text-ceniza">Cargando tu perfil…</p>
+        </div>
+        <div class="ajuste-fila mt-4">
+          <div class="ajuste-texto"><p class="ajuste-rotulo">Sesión</p><p class="ajuste-desc">Cierra tu sesión en este dispositivo.</p></div>
+          <form th:action="@{/logout}" method="post"><button type="submit" class="btn-fantasma">Cerrar sesión</button></form>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<p th:fragment="aviso" class="text-sm text-ceniza">
+  Tiza IA ofrece orientación general y no sustituye la asesoría de un abogado. Verifique las normas
+  citadas antes de actuar. Evite incluir datos identificables de estudiantes o menores.
+</p>
+
+</body>
+</html>
